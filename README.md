@@ -1,86 +1,85 @@
-# 🏫 某中學 Steven 行政 AI 助手
+<h1 align="center">Steven · 校园行政 AI 助手</h1>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python)](https://www.python.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791?logo=postgresql)](https://www.postgresql.org/)
-[![AI Powered](https://img.shields.io/badge/AI-DeepSeek-8A2BE2)](https://deepseek.com)
+<p align="center"><strong>处理标书、供应商报价和库存盘点，并保留复核、审批与导出记录</strong></p>
 
-> 為香港某中學行政老師打造的 AI 輔助辦公系統 —— 文檔智能 OCR、標書校對、採購比價、庫存盤點，一站式搞定。
+<p align="center">
+  <a href="https://nextjs.org/"><img alt="Next.js" src="https://img.shields.io/badge/Next.js-16-173c3e?logo=nextdotjs&logoColor=white"></a>
+  <a href="https://fastapi.tiangolo.com/"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python-087f73?logo=fastapi&logoColor=white"></a>
+  <a href="https://www.postgresql.org/"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql&logoColor=white"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-526573"></a>
+</p>
 
-## ✨ 能做什么
+<p align="center">
+  <a href="#解决了什么问题">解决了什么问题</a> ·
+  <a href="#功能截图">功能截图</a> ·
+  <a href="#关键设计">关键设计</a> ·
+  <a href="#演示与源码">演示与源码</a>
+</p>
 
-- 📄 **文檔 OCR** — 掃描件/PDF 自動提取文字，支援繁體中文
-- 🤖 **AI 標書校對** — DeepSeek 輔助校對招標文書，結果人工審核後才入庫
-- 📊 **採購比價** — 多供應商比價、Excel 導出、AI 分析輔助推薦
-- 📦 **庫存盤點** — Excel 批量導入、智能列映射、低庫存預警、自然語言錄入
-- 🔐 **安全底座** — RBAC 權限、CSRF 防護、審計日誌、脫敏 Demo 數據
+## 解决了什么问题
 
-## 🚀 快速開始
+香港某中学的行政人员收到扫描件、Word 文书和供应商报价后，要逐份抄录字段、核对不同表格，再整理成可审批的材料。盘点时还要对照账面与实物数量，确认哪里缺货。审批完成后，需要查得出当时确认了哪些内容、对应哪一版文件。
 
-```bash
-# 1. 啟動數據庫
-docker compose -f 04-開發實現/infra/docker-compose.postgres.yml up -d
+Steven 把资料录入、业务校验、人工复核、独立审批和文件导出放进同一个工作台。操作员可以看到待审文书、未补齐的报价和低库存提醒，并从同一入口继续处理。
 
-# 2. 安裝依賴
-cd 04-開發實現/apps/api && pip install -r requirements.txt
-cd 04-開發實現/apps/web && npm install
+<p align="center">
+  <img src="05-测试验收/phase1-steven-dashboard-open-design.png" alt="工作台总览，显示待审文书、待补报价、低库存和最近导出" width="880">
+</p>
 
-# 3. 初始化 & 啟動
-cp .env.example .env          # 編輯環境變量
-python -m alembic upgrade head  # 數據庫遷移
-python scripts/reset_steven_demo_data.py  # 載入 Demo 數據
-python -m uvicorn app.main:app --reload &  # 後端 :8000
-cd apps/web && npm run dev                  # 前端 :3000
+<p align="center"><sub>工作台实拍 · 待办、异常提醒和最近活动</sub></p>
+
+## 功能截图
+
+### 标书与文书
+
+套用旧模板容易漏填日期、预算或占位字段，扫描件里的条款也需要逐项核对。Steven 用 OCR 提取文书信息，校验必填项与业务规则，再给出逐条可接受或忽略的 AI 校对建议。审批通过后生成正式 Word，历次导出均可回查。
+
+<p align="center">
+  <img src="05-测试验收/phase1-review-drawer.png" alt="工作台提示人工复核已记入审计历史" width="756">
+</p>
+
+<p align="center"><sub>工作台实拍 · 文书人工复核后，界面提示结果已记入审计历史</sub></p>
+
+### 采购比价
+
+供应商的报价表格式不同，有时还缺项、过期或币种不一致。Steven 把报价整理为统一品项的对照表，按规则计算金额并提示异常。演示案例把 **3 家供应商的 5 个品项**放在同一张矩阵里。操作员填写推荐和依据，审批后导出 Excel。
+
+<p align="center">
+  <img src="docs/showcase/quote-comparison.png" alt="采购比价原型，显示三家供应商五个品项的报价矩阵及过期报价提示" width="880">
+</p>
+
+<p align="center"><sub>交互原型截图 · 过期报价会阻断完整比价，界面保留人工推荐入口</sub></p>
+
+### 库存盘点
+
+手工对照库存表和实物数量容易漏记差异，补货数量也需要有人确认。Steven 预检导入的 Excel，计算账实差异、标记低库存并给出补货建议。演示盘点里，白板笔账面 **15**、实盘 **7**，系统建议订货 **18**，操作员确认补货 **20**。系统记录两个数量，审批后随盘点表导出。
+
+<p align="center">
+  <img src="docs/showcase/inventory-export.png" alt="盘点导出节选，显示账面量、实盘量、差异和人工确认补货量" width="880">
+</p>
+
+<p align="center"><sub>实际脱敏 Excel 导出节选 · 已审批，第 1 版</sub></p>
+
+## 关键设计
+
+```mermaid
+flowchart LR
+    A["扫描件 / 表格"] --> B["提取字段 / 导入预检"]
+    B --> C["人工复核与入库"]
+    C --> D["独立审批"]
+    D --> E["版本化导出"]
 ```
 
-> 📦 **不想自己裝？** 直接下載 [便攜 Demo 包](https://github.com/b30179/mzx-steven-admin/releases/latest)，解壓即用。
+- **AI 输出先进入待复核区。** PaddleOCR 用于文书和报价扫描件，DeepSeek 辅助文书校对和报价结构化。操作员可以修订或拒绝候选，供应商推荐和补货确认由人工完成。
+- **审批权限由服务端校验。** Next.js 工作台通过 FastAPI 访问业务模块。三个模块共用 PostgreSQL 会话、角色权限和审计记录，提交人与审批人职责分离。
+- **记录在重启后可恢复。** 验收报告记录了应用重启后从 PostgreSQL 恢复业务状态、审批记录和导出历史的结果。
 
-## 🧱 技術棧
+## 演示与源码
 
-| 層 | 技術 |
-|---|---|
-| 前端 | Next.js 16 · React · Tailwind CSS · TypeScript |
-| 後端 | FastAPI · Python 3.11 · Alembic |
-| 數據 | PostgreSQL 18 |
-| OCR | PaddleOCR (離線) |
-| AI | DeepSeek (僅校對/結構化，不自動決策) |
-| 安全 | RBAC · CSRF · Argon2 · 審計日誌 |
+这是使用脱敏样本的本机 Demo。公开仓库提供后端、设计原型和文档，完整工作台演示需要配套的前端和本机运行环境。
 
-## 📁 目錄
-
-```
-├── README.md                 ← 你在這裡
-├── 00-項目規範/              設計邊界與約定
-├── 01-當前方案/              最新方案文檔
-├── 02-實施任務/              分階段計劃與演示腳本
-│   ├── 01-總規劃/            總體規劃與交付清單
-│   ├── 02-S1演示/            S1 文檔 OCR 演示
-│   ├── 03-S2持久化與OCR/     S2 在線 OCR + 持久化
-│   ├── 04-S3演示/            S3 庫存盤點演示
-│   ├── 05-安全收口/          安全加固實施
-│   ├── 06-演示與交付/        演示腳本與用戶手冊
-│   └── 07-架構/              全業務復用架構
-├── 04-開發實現/              ⭐ 源碼入口
-│   ├── apps/api/             FastAPI 後端
-│   ├── apps/web/             Next.js 前端
-│   ├── scripts/              Demo 腳本
-│   └── infra/                Docker 配置
-├── 05-測試驗收/              驗收證據
-└── 99-歷史歸檔/              歷史版本
-```
-
-## 📖 深入閱讀
-
-- **[技術詳情](04-%E5%BC%80%E5%8F%91%E5%AE%9E%E7%8E%B0/README.md)** — 模塊狀態、驗收記錄、API 說明、遷移鏈、**大模型配置**
-- **[用戶操作手冊](02-%E5%AE%9E%E6%96%BD%E4%BB%BB%E5%8A%A1/06-%E6%BC%94%E7%A4%BA%E4%B8%8E%E4%BA%A4%E4%BB%98/Steven_%E7%94%A8%E6%88%B7%E6%93%8D%E4%BD%9C%E6%89%8B%E5%86%8C_v1_2026-07-17.md)**
-- **[交付清單](02-%E5%AE%9E%E6%96%BD%E4%BB%BB%E5%8A%A1/01-%E6%80%BB%E8%A7%84%E5%88%92/Steven_%E4%BA%A4%E4%BB%98%E6%B8%85%E5%8D%95_v1_2026-07-17.md)**
-
-## ⚠️ 重要說明
-
-本項目為 **脫敏 Demo 版本**，AI 輸出均進入人工審核層，不自動決定供應商、預算、審批或下單。非生產環境，不含真實業務數據。
-
----
-
-*香港某中學 Steven 崗位行政 AI 助手 · Demo v1.0 · 僅供參考與學習用途*
+| 入口 | 内容 |
+| --- | --- |
+| [工作台原型](04-开发实现/docs/open-design/steven-dashboard-prototype.html) · [采购比价原型](04-开发实现/docs/open-design/steven-s2-quote-prototype.html) | 下载 HTML 后用浏览器打开。比价原型支持查看异常、试填人工推荐和查看版本。 |
+| [FastAPI 业务模块](04-开发实现/apps/api/app/modules/steven/) · [后端测试](04-开发实现/apps/api/tests/) | 文书、比价、库存和人工确认流程的实现及测试。 |
+| [技术与运行说明](04-开发实现/README.md) · [整体验收报告](05-测试验收/Steven_全项目整体验收报告_v1_2026-07-17.md) | 本地环境配置、业务流程及验证记录。 |
