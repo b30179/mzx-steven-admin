@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="观看 Steven 校园行政 AI 助手的脱敏采购比价流程。">
+  <title>Steven · 采购比价短演示</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #172740; background: #f4f7fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1040px, 100% - 32px); margin: clamp(28px, 5vw, 68px) auto; }
+    header { margin-bottom: 24px; }
+    h1 { margin: 0 0 10px; font-size: clamp(28px, 5vw, 48px); letter-spacing: -.035em; line-height: 1.15; }
+    p { margin: 0; color: #47566c; line-height: 1.6; }
+    video { display: block; width: 100%; aspect-ratio: 8 / 5; border-radius: 14px; background: #172740; object-fit: contain; }
+    .chapters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px; margin: 14px 0 24px; }
+    .chapter { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 13px 14px; border: 1px solid #cbd7e7; border-radius: 10px; color: inherit; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+    .chapter:hover { border-color: #1a55b2; }
+    .chapter span { font-size: 13px; color: #315e9e; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .actions a { display: inline-flex; align-items: center; padding: 9px 15px; border: 1px solid #cbd7e7; border-radius: 8px; background: #fff; color: #17437e; font-weight: 650; text-decoration: none; }
+    .actions .primary { background: #2158b8; border-color: #2158b8; color: #fff; }
+    :focus-visible { outline: 3px solid #487ed7; outline-offset: 3px; }
+    .note { margin-top: 13px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Steven · 采购比价短演示</h1>
+      <p>某中学脱敏样例。看 3 家供应商的报价如何预检、人工推荐和留档。</p>
+    </header>
+
+    <video id="walkthrough" controls playsinline preload="metadata" poster="quote-walkthrough.jpg" aria-label="采购比价流程录屏">
+      <source src="quote-walkthrough.mp4" type="video/mp4">
+      <a href="quote-walkthrough.mp4">直接打开 MP4</a>
+    </video>
+
+    <nav class="chapters" aria-label="录像章节">
+      <button class="chapter" type="button" data-time="0"><span>00:00</span>看 3×5 报价矩阵</button>
+      <button class="chapter" type="button" data-time="15"><span>00:15</span>拦截过期与币种异常</button>
+      <button class="chapter" type="button" data-time="24"><span>00:24</span>填写人工推荐</button>
+      <button class="chapter" type="button" data-time="41"><span>00:41</span>查看 Excel 版本</button>
+    </nav>
+
+    <div class="actions">
+      <a class="primary" href="../#demo">自己试一遍</a>
+      <a href="https://github.com/b30179/mzx-steven-admin#验收与源码">查看验收与源码</a>
+    </div>
+    <p class="note">录屏带中文字幕。出现在清单中的 Excel 新版本为原型模拟。</p>
+  </main>
+  <script>
+    const video = document.getElementById('walkthrough');
+    for (const chapter of document.querySelectorAll('.chapter')) {
+      chapter.addEventListener('click', async () => {
+        video.currentTime = Number(chapter.dataset.time);
+        try {
+          await video.play();
+        } catch {
+          video.focus();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

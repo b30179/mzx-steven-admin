@@ -3,7 +3,8 @@
 <p align="center"><strong>从扫描资料到审批归档，统一处理标书、采购比价和库存盘点</strong></p>
 
 <p align="center">
-  <a href="https://b30179.github.io/mzx-steven-admin/#demo"><strong>在线体验采购比价</strong></a> ·
+  <a href="https://b30179.github.io/mzx-steven-admin/walkthrough/"><strong>看 1 分钟采购演示</strong></a> ·
+  <a href="https://b30179.github.io/mzx-steven-admin/#demo">在线体验采购比价</a> ·
   <a href="#三分钟演示">三分钟演示</a> ·
   <a href="#产品截图">产品截图</a> ·
   <a href="#系统设计">系统设计</a> ·
@@ -36,6 +37,12 @@
 | **库存盘点** | 账面与实物要逐项核对，补货建议和最后确认的数量容易混在一起。 | 预检导入表，计算账实差异和补货建议，独立记录人工确认量并导出盘点表。 |
 
 ## 三分钟演示
+
+<p align="center">
+  <a href="https://b30179.github.io/mzx-steven-admin/walkthrough/"><img src="docs/showcase/quote-walkthrough.jpg" alt="播放脱敏采购比价录屏，查看报价预检、人工推荐和 Excel 版本" width="760"></a>
+</p>
+
+<p align="center"><a href="https://b30179.github.io/mzx-steven-admin/walkthrough/">播放带字幕的采购比价演示</a> · 可按章节跳转</p>
 
 > Steven 为香港某中学把标书、比价和盘点放进同一个行政工作台。我们选择让 OCR 和 AI 处理资料提取与校对候选，让人负责确认与审批。以采购为例，系统会对齐多家报价、标出异常，再记录人工推荐和导出的每一版文件。
 

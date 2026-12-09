@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '04-开发实现/docs/open-design/steven-s2-quote-prototype.html'
+      - 'docs/showcase/quote-walkthrough.*'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -26,10 +27,12 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Stage only the redacted prototype
+      - name: Stage the redacted prototype and walkthrough
         run: |
-          mkdir -p site
+          mkdir -p site/walkthrough
           cp '04-开发实现/docs/open-design/steven-s2-quote-prototype.html' site/index.html
+          cp docs/showcase/quote-walkthrough.html site/walkthrough/index.html
+          cp docs/showcase/quote-walkthrough.jpg docs/showcase/quote-walkthrough.mp4 site/walkthrough/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
