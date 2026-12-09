@@ -176,7 +176,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Portable PostgreSQL failed to start.' }
         $deadline = (Get-Date).AddSeconds(30)
         do {
-            & (Join-Path $postgresBin 'pg_isready.exe') -h 127.0.0.1 -p $PostgresPort -U puiying_steven_demo_app -d puiying_steven_demo *> $null
+            & (Join-Path $postgresBin 'pg_isready.exe') -h 127.0.0.1 -p $PostgresPort -U steven_demo_app -d steven_demo *> $null
             if ($LASTEXITCODE -eq 0) { break }
             Start-Sleep -Milliseconds 500
         } while ((Get-Date) -lt $deadline)
@@ -185,7 +185,7 @@ try {
         $env:APP_ENV = 'development'
         $env:AUTH_MODE = 'session'
         $env:DEMO_SEED_ENABLED = 'false'
-        $env:DATABASE_URL = "postgresql+psycopg://puiying_steven_demo_app:$databasePassword@127.0.0.1:$PostgresPort/puiying_steven_demo"
+        $env:DATABASE_URL = "postgresql+psycopg://steven_demo_app:$databasePassword@127.0.0.1:$PostgresPort/steven_demo"
         $env:FILE_STORAGE_ROOT = $fileRoot
         $env:ALLOWED_ORIGINS = $publicOrigin
         $env:RATE_LIMIT_MODE = 'memory'

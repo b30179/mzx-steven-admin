@@ -1,0 +1,312 @@
+{
+  "manifest_sha256": "61350aef2c27849a614a38ef2e3d6d02176dbd72b75c06109877dd3bd457768d",
+  "model": "deepseek-flash",
+  "samples": [
+    {
+      "sample": "01_supplier_a_zh_scanned.pdf",
+      "sample_sha256": "fd642a744e0d6da8d3c64f834d5b15cc55477204d5526636ed41adcea93c31eb",
+      "labels_sha256": "2b2df0ae490fcd6efab9e6ea3b86b486bdc30c7f214af712aaca887e13800407",
+      "ocr": {
+        "model": "PP-OCRv5-mobile",
+        "evidence_count": 51,
+        "covered": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        },
+        "expected": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        }
+      },
+      "live_status": "measured",
+      "field_results": {
+        "item": {
+          "correct": 5,
+          "missing": 0,
+          "wrong": 0
+        },
+        "currency": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        },
+        "unit_price": {
+          "correct": 5,
+          "missing": 0,
+          "wrong": 0
+        },
+        "valid_until": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        }
+      },
+      "extra_item_codes": [],
+      "reference_correction_count": 0
+    },
+    {
+      "sample": "02_supplier_b_mixed_numbers.pdf",
+      "sample_sha256": "a24e73ec26f436621300385714c8e29af7a5f45361d18be0967242a18a45033c",
+      "labels_sha256": "7cb0de6efdb3645ee766bd3f59b4982fdb37da9b87c32ed35bf3597885ec9fe6",
+      "ocr": {
+        "model": "PP-OCRv5-mobile",
+        "evidence_count": 56,
+        "covered": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        },
+        "expected": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        }
+      },
+      "live_status": "measured",
+      "field_results": {
+        "item": {
+          "correct": 0,
+          "missing": 0,
+          "wrong": 5
+        },
+        "currency": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        },
+        "unit_price": {
+          "correct": 5,
+          "missing": 0,
+          "wrong": 0
+        },
+        "valid_until": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        }
+      },
+      "extra_item_codes": [],
+      "reference_correction_count": 5,
+      "synthetic_example": {
+        "field": "item",
+        "item_code": "ITEM-001",
+        "before": "A4 Copy Paper",
+        "reference": "A4 影印纸"
+      }
+    },
+    {
+      "sample": "03_supplier_c_bilingual_table.png",
+      "sample_sha256": "a52ae85e4b56cec5d3ccc1d0d50cd72f999f82244ead4dd07c5ef122fecff3ab",
+      "labels_sha256": "7daa6c3c80eb0d5e915f066be1adbfc428fbee4a57579555a5cfa0343e35fb48",
+      "ocr": {
+        "model": "PP-OCRv5-mobile",
+        "evidence_count": 59,
+        "covered": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        },
+        "expected": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        }
+      },
+      "live_status": "measured",
+      "field_results": {
+        "item": {
+          "correct": 0,
+          "missing": 0,
+          "wrong": 5
+        },
+        "currency": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        },
+        "unit_price": {
+          "correct": 5,
+          "missing": 0,
+          "wrong": 0
+        },
+        "valid_until": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        }
+      },
+      "extra_item_codes": [],
+      "reference_correction_count": 5,
+      "synthetic_example": {
+        "field": "item",
+        "item_code": "ITEM-001",
+        "before": "A4影印纸 / A4 Copy Paper",
+        "reference": "A4 影印纸"
+      }
+    },
+    {
+      "sample": "04_exception_missing_item.pdf",
+      "sample_sha256": "2965728c044a1a23beba9ba0a3c035933a56e4c35c3ff98f981907be1dff78f5",
+      "labels_sha256": "51ba2cff514c49ef5ebce440bdf42aa0ad523828608f492dc934fe87af93beb8",
+      "ocr": {
+        "model": "PP-OCRv5-mobile",
+        "evidence_count": 50,
+        "covered": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 4,
+          "unit_price": 4
+        },
+        "expected": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 4,
+          "unit_price": 4
+        }
+      },
+      "live_status": "measured",
+      "field_results": {
+        "item": {
+          "correct": 0,
+          "missing": 0,
+          "wrong": 4
+        },
+        "currency": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        },
+        "unit_price": {
+          "correct": 4,
+          "missing": 0,
+          "wrong": 0
+        },
+        "valid_until": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        }
+      },
+      "extra_item_codes": [],
+      "reference_correction_count": 4,
+      "synthetic_example": {
+        "field": "item",
+        "item_code": "ITEM-001",
+        "before": "A4影印纸 / A4 Copy Paper",
+        "reference": "A4 影印纸"
+      }
+    },
+    {
+      "sample": "05_exception_currency_conflict.pdf",
+      "sample_sha256": "4f1cb1011115aa85a85ebdd53fe24f2ab669947972aee49e649542d68840942f",
+      "labels_sha256": "66553631fd8533ab822172fef1ca5257c6aa3d257aa5cfb236c2bff34e060426",
+      "ocr": {
+        "model": "PP-OCRv5-mobile",
+        "evidence_count": 58,
+        "covered": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        },
+        "expected": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        }
+      },
+      "live_status": "measured",
+      "field_results": {
+        "item": {
+          "correct": 0,
+          "missing": 0,
+          "wrong": 5
+        },
+        "currency": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        },
+        "unit_price": {
+          "correct": 5,
+          "missing": 0,
+          "wrong": 0
+        },
+        "valid_until": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        }
+      },
+      "extra_item_codes": [],
+      "reference_correction_count": 5,
+      "synthetic_example": {
+        "field": "item",
+        "item_code": "ITEM-001",
+        "before": "A4影印纸 / A4 Copy Paper",
+        "reference": "A4 影印纸"
+      }
+    },
+    {
+      "sample": "06_exception_expired_quote.pdf",
+      "sample_sha256": "bebd6c8d6aa15f24601b583e1822af3e2d6d8a61fa4935a78c2c978280278249",
+      "labels_sha256": "282cbb1a62c2a81ef4ebaefd7860d3bb51d8a84bc45ce62d60ffe10dc0e8c2b8",
+      "ocr": {
+        "model": "PP-OCRv5-mobile",
+        "evidence_count": 58,
+        "covered": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        },
+        "expected": {
+          "currency": 1,
+          "valid_until": 1,
+          "item": 5,
+          "unit_price": 5
+        }
+      },
+      "live_status": "measured",
+      "field_results": {
+        "item": {
+          "correct": 0,
+          "missing": 0,
+          "wrong": 5
+        },
+        "currency": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        },
+        "unit_price": {
+          "correct": 5,
+          "missing": 0,
+          "wrong": 0
+        },
+        "valid_until": {
+          "correct": 1,
+          "missing": 0,
+          "wrong": 0
+        }
+      },
+      "extra_item_codes": [],
+      "reference_correction_count": 5,
+      "synthetic_example": {
+        "field": "item",
+        "item_code": "ITEM-001",
+        "before": "A4影印纸 / A4 Copy Paper",
+        "reference": "A4 影印纸"
+      }
+    }
+  ]
+}

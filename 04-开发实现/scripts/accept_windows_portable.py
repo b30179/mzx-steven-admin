@@ -1,0 +1,331 @@
+"""Verify the exact release ZIP and exercise all three modules in a Windows browser."""
+import argparse
+from datetime import date, timedelta
+from hashlib import file_digest, sha256
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+import tempfile
+import zipfile
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = "https://localhost:15443"
+DEMO_PASSWORD = "Steven-Local-Demo-26!"
+TODAY = date.today()
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return file_digest(stream, "sha256").hexdigest()
+
+
+def extract(archive_path, expected, root):
+    if digest(archive_path) != expected:
+        raise AssertionError("archive SHA-256 mismatch")
+    with zipfile.ZipFile(archive_path) as archive:
+        manifest = json.loads(archive.read("PACKAGE_MANIFEST.json"))
+        inventory = manifest["files"]
+        names = archive.namelist()
+        assert len(names) == len({name.casefold() for name in names})
+        assert set(names) == set(inventory) | {"PACKAGE_MANIFEST.json"}
+        for name in names:
+            path = PurePosixPath(name)
+            assert not (path.is_absolute() or ".." in path.parts or ":" in name or "\\" in name)
+            target = root.joinpath(*path.parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(name) as source, target.open("xb") as output:
+                while block := source.read(1024 * 1024):
+                    output.write(block)
+            if name in inventory:
+                assert digest(target) == inventory[name], f"member hash: {name}"
+    return manifest
+
+
+def script(root, name, *extra, optional=False):
+    command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+               str(root / "scripts" / name), *extra]
+    result = subprocess.run(command, cwd=root, text=True, encoding="utf-8", errors="replace",
+                            capture_output=True, timeout=250)
+    if not optional and result.returncode:
+        raise RuntimeError(f"{name} failed:\n{result.stdout}\n{result.stderr}")
+    return result
+
+
+def api(page, path, method="GET", payload=None, expected=None):
+    return_code, result = page.evaluate("""async ({path,method,payload}) => {
+      const cookie = document.cookie.split('; ').find(x => x.startsWith('__Host-steven_csrf='));
+      const headers = {'Content-Type': 'application/json'};
+      if (cookie) headers['X-CSRF-Token'] = decodeURIComponent(cookie.split('=').slice(1).join('='));
+      const res = await fetch('/api/steven/' + path, {
+        method, headers, cache:'no-store', body:payload === null ? undefined : JSON.stringify(payload),
+      });
+      return [res.status, await res.json()];
+    }""", dict(path=path, method=method, payload=payload))
+    if expected is not None:
+        assert return_code in expected, (path, method, return_code, result.get("error", {}).get("code"))
+        return result
+    assert 200 <= return_code < 300, (path, method, return_code, result.get("error", {}).get("code"))
+    return result["data"]
+
+
+def login(browser, role):
+    context = browser.new_context(accept_downloads=True)
+    page = context.new_page()
+    page.goto(BASE + "/login")
+    page.locator('input[autocomplete="username"]').fill(role)
+    page.locator('input[autocomplete="current-password"]').fill(DEMO_PASSWORD)
+    page.locator('button[type="submit"]').click()
+    page.wait_for_url("**/dashboard/steven", timeout=12000)
+    for cookie in context.cookies(BASE):
+        if cookie["name"] == "__Host-steven_session":
+            assert cookie["secure"] and cookie["httpOnly"]
+            return page
+    raise AssertionError("secure session cookie not found")
+
+
+def button(page, name):
+    return page.get_by_role("button", name=re.compile(name))
+
+
+def click_action(page, name, endpoint, modal=False, opinion=False, status=200):
+    button(page, name).click()
+    if modal:
+        dialog = page.get_by_role("dialog")
+        if opinion:
+            dialog.locator("textarea").fill("脱敏验收：已核对原文和数量")
+        action = button(dialog, r"^確?确认$|^確認$")
+        with page.expect_response(lambda response: response.url.endswith("/" + endpoint) and
+                                  response.request.method == "POST", timeout=15000) as event:
+            action.click()
+    else:
+        # The request can be cached by the browser automation after the handler starts;
+        # non-modal callers use submit_or_export, which observes before clicking.
+        raise ValueError("use submit_or_export for a direct action")
+    response = event.value
+    assert response.status == status, (endpoint, response.status)
+    expect(dialog).to_have_count(0)
+
+
+def submit_or_export(page, name, endpoint):
+    with page.expect_response(lambda response: response.url.endswith("/" + endpoint) and
+                              response.request.method == "POST", timeout=15000) as event:
+        button(page, name).click()
+    response = event.value
+    assert response.ok, (endpoint, response.status)
+    return response.json()["data"]
+
+
+def fixture_records(page, root):
+    templates = api(page, "tender-templates")
+    assert templates, "no seed tender template"
+    tender_path = "tenders"
+    tender = api(page, tender_path, "POST", {
+        "template_id": templates[0]["id"], "title": "某中学验收采购文书",
+        "document_number": "ACCEPT-S1", "subject": "验收文书", "generated_date": str(TODAY),
+        "deadline_date": str(TODAY + timedelta(days=15)), "budget_min": "25", "budget_max": "500",
+        "location": "某中学", "controlled_clauses": "依照脱敏验收流程交付。",
+        "supplier_names": ["演示供应商甲"], "is_demo": True,
+    })
+    quote = api(page, "quotes", "POST", {"subject": "某中学验收采购比价", "currency": "HKD", "is_demo": True})
+    quote_path = "quotes/" + quote["id"]
+    fresh = [json.loads((root / "samples" / f"fresh-supplier-{i}.json").read_text("utf-8"))["candidate"] for i in range(1, 4)]
+    items = {row["item_code"]: api(page, quote_path + "/items", "POST",
+             {key: row[key] for key in ("item_code", "item", "specification", "qty", "unit")})["id"]
+             for row in fresh[0]["items"]}
+    suppliers = []
+    for seed in fresh:
+        supplier = api(page, quote_path + "/suppliers", "POST",
+                       {key: seed[key] for key in ("supplier_code", "supplier_name", "currency", "valid_until", "freight", "tax")})
+        suppliers.append(supplier["id"])
+        for row in seed["items"]:
+            api(page, quote_path + "/offer-lines", "POST", {"quote_supplier_id": supplier["id"],
+                "quote_item_id": items[row["item_code"]], "unit_price": row["unit_price"]})
+    view = api(page, quote_path)
+    assert view["comparison"]["comparison_allowed"] and len(view["offer_lines"]) == 15
+
+    item = api(page, "inventory-items", "POST", {"sku": "ACCEPT-SKU", "item_name": "验收白板笔",
+          "category": "文具", "location": "演示库位", "book_quantity": 15, "safety_stock": 10,
+          "target_stock": 25, "is_demo": True})
+    count = api(page, "inventory-counts", "POST", {"count_number": "ACCEPT-S3",
+                "count_date": str(TODAY), "is_demo": True, "lines": [{"inventory_item_id": item["id"],
+                "counted_quantity": 7, "confirmed_order_quantity": 20, "manual_reason": "验收样例人工确认"}]})
+    return tender["id"], quote["id"], count["id"], view["comparison"]["lowest_supplier_id"]
+
+
+def download(page, api_path, version, required):
+    with page.expect_download() as event:
+        page.evaluate("""path => {
+          const link = document.createElement('a');
+          link.href = '/api/steven/' + path;
+          link.download = '';
+          document.body.append(link);
+          link.click();
+          link.remove();
+        }""", f"{api_path}/versions/{version}/download")
+    result = event.value
+    assert result.failure() is None
+    data = Path(result.path()).read_bytes()
+    with zipfile.ZipFile(io.BytesIO(data)) as office:
+        xml = "".join(office.read(name).decode("utf-8") for name in office.namelist()
+                      if name.endswith(".xml") and name.startswith(("word/document", "xl/")))
+    assert required in xml, required
+    assert not re.search(r"\u57f9\s*\u82f1|\u9ec4\s*\u579a\s*\u94a7", xml)
+    return sha256(data).hexdigest()
+
+
+def verify_scan_review(operator, root):
+    expected = json.loads((root / "samples/fresh-supplier-1.json").read_text("utf-8"))["candidate"]
+    quote = api(operator, "quotes", "POST", {"subject": "某中学扫描复核验收",
+                "currency": "HKD", "is_demo": True})
+    prefix = "quotes/" + quote["id"]
+    for row in expected["items"]:
+        api(operator, prefix + "/items", "POST", {key: row[key] for key in
+            ("item_code", "item", "specification", "qty", "unit")})
+    operator.goto(f"{BASE}/dashboard/steven/{prefix}")
+    button(operator, r"掃描導入|扫描导入").click()
+    operator.locator('input[type="file"][accept^=".pdf"]').set_input_files(
+        root / "samples/01_supplier_a_zh_scanned.pdf")
+    button(operator, r"上傳並建立覆核候選|上传并创建复核候选").click()
+    operator.wait_for_url("**/scan-review/*", timeout=150000)
+    candidate_id = operator.url.rsplit("/", 1)[-1]
+    candidate = prefix + "/scan-candidates/" + candidate_id
+    assert api(operator, candidate)["status"] == "needs_review"
+    assert not api(operator, prefix)["offer_lines"]
+    assert not api(operator, prefix)["suppliers"]
+
+    expected["quote_date"] = str(TODAY)
+    for field, invalid_value in (("currency", "USD"), ("items", expected["items"][:-1])):
+        rejected_copy = {**expected, field: invalid_value}
+        api(operator, candidate, "PATCH", {"revision": {"quotes": [rejected_copy]}})
+        api(operator, candidate + "/confirm", "POST", expected=(409, 422))
+        assert not api(operator, prefix)["offer_lines"]
+
+    api(operator, candidate, "PATCH", {"revision": {"quotes": [expected]}})
+    api(operator, candidate + "/confirm", "POST")
+    assert api(operator, candidate)["status"] == "confirmed"
+    assert len(api(operator, prefix)["offer_lines"]) == 5
+    print("quotation scan: no writes before confirmation; currency and item-set guards passed", flush=True)
+    return {"before": "needs_review", "after": "confirmed", "offer_lines": 5,
+            "rejected_before_confirm": ["currency_mismatch", "item_set_mismatch"]}
+
+
+def acceptance(browser, root):
+    operator = login(browser, "Steven")
+    approver = login(browser, "approve")
+    tender, quote, count, lowest = fixture_records(operator, root)
+    modules = [
+        ("tenders", tender, "tenders", "submit", "return", r"^批准$", r"^退回$", "某中学验收采购文书"),
+        ("quotes", quote, "quotes", "submit-approval", "reject", "审批人处理|審批人處理", "退回采购事项|退回採購事項", "某中学验收采购比价"),
+        ("inventory", count, "inventory-counts", "submit", "return", r"^批准$", r"^退回$", "验收白板笔"),
+    ]
+    checks = {}
+    for route, entity, api_segment, submit, send_back, approve, reject, marker in modules:
+        url = f"{BASE}/dashboard/steven/{route}/{entity}"
+        api_path = f"{api_segment}/{entity}"
+        operator.goto(url)
+        approver.goto(url)
+        if route == "tenders":
+            prepared = api(operator, api_path + "/preview", "POST")
+            assert prepared["valid"]
+            operator.reload()
+        if route == "quotes":
+            button(operator, r"^人工推薦$|^人工推荐$").click()
+            panel = operator.get_by_role("dialog")
+            panel.locator("select").select_option(lowest)
+            with operator.expect_response(lambda resp: resp.url.endswith("/recommendation") and resp.request.method == "POST") as result:
+                button(panel, "^确认$|^確認$").click()
+            assert result.value.ok
+            expect(panel).to_have_count(0)
+        api(operator, api_path + "/export", "POST", expected=(403, 409, 422))
+        for iteration in range(2):
+            if route == "quotes":
+                click_action(operator, r"^提交審批$|^提交审批$", api_path + "/" + submit, modal=True)
+            else:
+                submit_or_export(operator, r"^提交審批$|^提交审批$", api_path + "/submit")
+            if iteration == 0:
+                api(operator, api_path + "/approve", "POST",
+                    {"opinion": "应拒绝提交人自审"}, expected=(403,))
+                approver.reload()
+                click_action(approver, reject, api_path + "/" + send_back, modal=True, opinion=True)
+                if route == "tenders":
+                    amended = api(operator, api_path, "PATCH", {"controlled_clauses": "按退回意见修订，按期交付。"})
+                    prepared = api(operator, api_path + "/preview", "POST")
+                    assert prepared["valid"], amended.get("status")
+                operator.reload()
+        approver.reload()
+        click_action(approver, approve, api_path + "/approve", modal=True, opinion=True)
+        operator.reload()
+        for _ in range(2):
+            if route == "quotes":
+                click_action(operator, "版本化導出|版本化导出", api_path + "/export", modal=True)
+            else:
+                submit_or_export(operator, r"生成正式 (?:Word|Excel) 新版本", api_path + "/export")
+        versions = api(operator, api_path + "/versions")
+        assert sorted(int(row["version_number"]) for row in versions) == [1, 2]
+        checks[route] = {"id": entity, "api": api_path, "marker": marker,
+                         "hashes": [download(operator, api_path, v, marker) for v in (1, 2)],
+                         "audit_events": len(api(operator, api_path + "/audit-events"))}
+        assert checks[route]["audit_events"] >= 4
+        print(f"{route}: submit, return, resubmit, approve, export and audit passed", flush=True)
+    return checks, verify_scan_review(operator, root)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, required=True)
+    parser.add_argument("--sha256", required=True)
+    parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    root.mkdir(parents=True, exist_ok=False)
+    manifest = extract(args.archive, args.sha256.lower(), root)
+    certificate = None
+    try:
+        for _ in range(2):
+            script(root, "Initialize-StevenPortable.ps1")
+            script(root, "Start-StevenPortable.ps1", "-NoBrowser")
+        verify = script(root, "Verify-StevenPortable.ps1")
+        assert "Portable verification passed." in verify.stdout
+        state = json.loads((root / "data/runtime/portable-processes.json").read_text(encoding="utf-8-sig"))
+        certificate = Path(state["certificate"])
+        report = subprocess.check_output(["certutil", "-hashfile", str(certificate), "SHA1"], text=True,
+                                         encoding="utf-8", errors="replace")
+        thumb = re.search(r"(?m)^[a-f0-9]{40}\s*$", report, flags=re.I)
+        assert thumb, "could not read test CA thumbprint"
+        subprocess.run(["certutil", "-user", "-addstore", "Root", str(certificate)], check=True,
+                       capture_output=True)
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="msedge")
+            checks, scan = acceptance(browser, root)
+            browser.close()
+            script(root, "Stop-StevenPortable.ps1")
+            script(root, "Start-StevenPortable.ps1", "-NoBrowser")
+            browser = p.chromium.launch(channel="msedge")
+            operator = login(browser, "Steven")
+            for route, row in checks.items():
+                operator.goto(f"{BASE}/dashboard/steven/{route}/{row['id']}")
+                assert [download(operator, row["api"], v, row["marker"]) for v in (1, 2)] == row["hashes"]
+                assert len(api(operator, row["api"] + "/audit-events")) >= row["audit_events"]
+                row["restart"] = "verified"
+                del row["marker"]
+            browser.close()
+        receipt = {"zip_sha256": args.sha256.lower(), "member_count": len(manifest["files"]),
+                   "migration": manifest["alembic_head"], "image_os": os.getenv("ImageOS"),
+                   "image_version": os.getenv("ImageVersion"), "github_run_id": os.getenv("GITHUB_RUN_ID"),
+                   "mode": {"persistence": "postgresql", "authentication": "session", "transport": "https"},
+                   "modules": checks, "scan_review": scan}
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+    finally:
+        script(root, "Stop-StevenPortable.ps1", optional=True)
+        if certificate and "thumb" in locals() and thumb:
+            subprocess.run(["certutil", "-user", "-delstore", "Root", thumb[0].strip()], capture_output=True)
+
+
+if __name__ == "__main__":
+    main()

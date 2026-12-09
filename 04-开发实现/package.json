@@ -1,10 +1,10 @@
 {
-  "name": "puiying-steven-phase1",
+  "name": "steven-demo-workspace",
   "private": true,
   "packageManager": "pnpm@10.33.2",
   "scripts": {
-    "dev:web": "pnpm --filter @puiying/web dev",
-    "build:web": "pnpm --filter @puiying/web build",
-    "lint:web": "pnpm --filter @puiying/web lint"
+    "dev:web": "pnpm --filter @steven/web dev",
+    "build:web": "pnpm --filter @steven/web build",
+    "lint:web": "pnpm --filter @steven/web lint"
   }
 }

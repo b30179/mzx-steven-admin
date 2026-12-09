@@ -19,7 +19,7 @@ try {
     $python = Join-Path $runtimeRoot 'python\python.exe'
     $dataRoot = Join-Path $packageRoot 'data'
     $databaseData = Join-Path $dataRoot 'postgresql'
-    $databaseBackup = Join-Path $packageRoot 'database\steven_demo.backup'
+    $databaseSeed = Join-Path $packageRoot 'database\steven_demo.sql'
     $secretRoot = Join-Path $dataRoot 'secrets'
     $secretPath = Join-Path $secretRoot 'postgres-password.dpapi'
     $initializedPath = Join-Path $dataRoot 'initialized.json'
@@ -33,7 +33,7 @@ try {
         if (-not (Test-Path -LiteralPath $initializedPath)) { return $false }
         try {
             $state = Get-Content -LiteralPath $initializedPath -Encoding UTF8 -Raw | ConvertFrom-Json
-            return $state.database -eq 'puiying_steven_demo' -and [int]$state.account_count -eq 2
+            return $state.database -eq 'steven_demo' -and [int]$state.account_count -eq 2
         } catch {
             return $false
         }
@@ -63,7 +63,7 @@ try {
         (Join-Path $postgresBin 'initdb.exe'), (Join-Path $postgresBin 'pg_ctl.exe'),
         (Join-Path $postgresBin 'psql.exe'), (Join-Path $postgresBin 'createdb.exe'),
         (Join-Path $postgresBin 'pg_restore.exe'), (Join-Path $postgresBin 'pg_isready.exe'),
-        $python, $databaseBackup, (Join-Path $apiRoot 'alembic.ini')
+        $python, $databaseSeed, (Join-Path $apiRoot 'alembic.ini')
     )) {
         if (-not (Test-Path -LiteralPath $required)) { throw "Portable component is missing: $required" }
     }
@@ -125,18 +125,18 @@ try {
         } while ((Get-Date) -lt $deadline)
         if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL did not become ready during initialization.' }
 
-        [System.IO.File]::WriteAllText($roleSqlPath, "CREATE ROLE puiying_steven_demo_app LOGIN PASSWORD '$databasePassword';", [System.Text.UTF8Encoding]::new($false))
+        [System.IO.File]::WriteAllText($roleSqlPath, "CREATE ROLE steven_demo_app LOGIN PASSWORD '$databasePassword';", [System.Text.UTF8Encoding]::new($false))
         & (Join-Path $postgresBin 'psql.exe') -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $PostgresPort -U postgres -d postgres -f $roleSqlPath *>> $initLog
         if ($LASTEXITCODE -ne 0) { throw 'Failed to create the portable application database role.' }
-        & (Join-Path $postgresBin 'createdb.exe') -h 127.0.0.1 -p $PostgresPort -U postgres -O puiying_steven_demo_app puiying_steven_demo *>> $initLog
+        & (Join-Path $postgresBin 'createdb.exe') -h 127.0.0.1 -p $PostgresPort -U postgres -O steven_demo_app steven_demo *>> $initLog
         if ($LASTEXITCODE -ne 0) { throw 'Failed to create the portable Demo database.' }
-        & (Join-Path $postgresBin 'pg_restore.exe') -h 127.0.0.1 -p $PostgresPort -U puiying_steven_demo_app -d puiying_steven_demo --no-owner --no-acl $databaseBackup *>> $initLog
+        & (Join-Path $postgresBin 'psql.exe') -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $PostgresPort -U steven_demo_app -d steven_demo -f $databaseSeed *>> $initLog
         if ($LASTEXITCODE -ne 0) { throw 'Failed to restore the packaged Demo database.' }
 
         $env:APP_ENV = 'development'
         $env:AUTH_MODE = 'session'
         $env:DEMO_SEED_ENABLED = 'false'
-        $env:DATABASE_URL = "postgresql+psycopg://puiying_steven_demo_app:$databasePassword@127.0.0.1:$PostgresPort/puiying_steven_demo"
+        $env:DATABASE_URL = "postgresql+psycopg://steven_demo_app:$databasePassword@127.0.0.1:$PostgresPort/steven_demo"
         Push-Location $apiRoot
         try {
             & $python -m alembic -c alembic.ini upgrade head *>> $initLog
@@ -144,11 +144,11 @@ try {
         } finally {
             Pop-Location
         }
-        & (Join-Path $postgresBin 'psql.exe') -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $PostgresPort -U puiying_steven_demo_app -d puiying_steven_demo -c 'DELETE FROM auth_sessions;' *>> $initLog
+        & (Join-Path $postgresBin 'psql.exe') -X -q -v ON_ERROR_STOP=1 -h 127.0.0.1 -p $PostgresPort -U steven_demo_app -d steven_demo -c 'DELETE FROM auth_sessions;' *>> $initLog
         if ($LASTEXITCODE -ne 0) { throw 'Failed to clear packaged browser sessions.' }
-        $accountCheck = & (Join-Path $postgresBin 'psql.exe') -X -A -t -h 127.0.0.1 -p $PostgresPort -U puiying_steven_demo_app -d puiying_steven_demo -c "SELECT string_agg(username, ',' ORDER BY username), count(*) FROM users;"
+        $accountCheck = & (Join-Path $postgresBin 'psql.exe') -X -A -t -h 127.0.0.1 -p $PostgresPort -U steven_demo_app -d steven_demo -c "SELECT string_agg(username, ',' ORDER BY username), count(*) FROM users;"
         if ($LASTEXITCODE -ne 0 -or $accountCheck.Trim() -ne 'Steven,approve|2') { throw 'Packaged accounts failed verification.' }
-        $migrationCheck = & (Join-Path $postgresBin 'psql.exe') -X -A -t -h 127.0.0.1 -p $PostgresPort -U puiying_steven_demo_app -d puiying_steven_demo -c 'SELECT version_num FROM alembic_version;'
+        $migrationCheck = & (Join-Path $postgresBin 'psql.exe') -X -A -t -h 127.0.0.1 -p $PostgresPort -U steven_demo_app -d steven_demo -c 'SELECT version_num FROM alembic_version;'
         if ($LASTEXITCODE -ne 0 -or $migrationCheck.Trim() -ne '20260718_0016') { throw 'Packaged Alembic head failed verification.' }
 
         & (Join-Path $postgresBin 'pg_ctl.exe') -D $stagingDatabaseData stop -m fast *> $null
@@ -162,7 +162,7 @@ try {
         $initializedState = [ordered]@{
             initialized_at = [datetimeoffset]::Now.ToString('o')
             postgres_port = $PostgresPort
-            database = 'puiying_steven_demo'
+            database = 'steven_demo'
             account_count = 2
             alembic_head = '20260718_0016'
         }

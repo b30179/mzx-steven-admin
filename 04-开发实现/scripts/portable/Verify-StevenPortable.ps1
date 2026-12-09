@@ -48,9 +48,9 @@ try {
             $health.ai_provider -notin @('mock','deepseek')) {
             throw 'Health boundary verification failed.'
         }
-        $accounts = & $psql -X -A -t -h 127.0.0.1 -p $PostgresPort -U puiying_steven_demo_app -d puiying_steven_demo -c "SELECT string_agg(username, ',' ORDER BY username), count(*) FROM users;"
+        $accounts = & $psql -X -A -t -h 127.0.0.1 -p $PostgresPort -U steven_demo_app -d steven_demo -c "SELECT string_agg(username, ',' ORDER BY username), count(*) FROM users;"
         if ($LASTEXITCODE -ne 0 -or $accounts.Trim() -ne 'Steven,approve|2') { throw 'Application account verification failed.' }
-        $migration = & $psql -X -A -t -h 127.0.0.1 -p $PostgresPort -U puiying_steven_demo_app -d puiying_steven_demo -c 'SELECT version_num FROM alembic_version;'
+        $migration = & $psql -X -A -t -h 127.0.0.1 -p $PostgresPort -U steven_demo_app -d steven_demo -c 'SELECT version_num FROM alembic_version;'
         if ($LASTEXITCODE -ne 0 -or $migration.Trim() -ne '20260718_0016') {
             throw "Alembic head verification failed: $($migration.Trim())"
         }

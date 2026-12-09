@@ -36,9 +36,9 @@ class Settings:
     mock_identity: str = "steven"
     session_idle_minutes: int = 30
     session_absolute_hours: int = 8
-    session_cookie_name: str = "__Host-puiying_session"
+    session_cookie_name: str = "__Host-steven_session"
     session_cookie_secure: bool = True
-    csrf_cookie_name: str = "__Host-puiying_csrf"
+    csrf_cookie_name: str = "__Host-steven_csrf"
     csrf_header_name: str = "X-CSRF-Token"
     allowed_origins: tuple[str, ...] = ("https://testserver",)
     login_max_failures: int = 5
@@ -72,9 +72,9 @@ class Settings:
             mock_identity=os.getenv("MOCK_IDENTITY", "steven").strip().lower(),
             session_idle_minutes=int(os.getenv("SESSION_IDLE_MINUTES", "30")),
             session_absolute_hours=int(os.getenv("SESSION_ABSOLUTE_HOURS", "8")),
-            session_cookie_name=os.getenv("SESSION_COOKIE_NAME", "__Host-puiying_session").strip(),
+            session_cookie_name=os.getenv("SESSION_COOKIE_NAME", "__Host-steven_session").strip(),
             session_cookie_secure=_bool_env("SESSION_COOKIE_SECURE", True),
-            csrf_cookie_name=os.getenv("CSRF_COOKIE_NAME", "__Host-puiying_csrf").strip(),
+            csrf_cookie_name=os.getenv("CSRF_COOKIE_NAME", "__Host-steven_csrf").strip(),
             csrf_header_name=os.getenv("CSRF_HEADER_NAME", "X-CSRF-Token").strip(),
             allowed_origins=_csv_env(
                 "ALLOWED_ORIGINS",

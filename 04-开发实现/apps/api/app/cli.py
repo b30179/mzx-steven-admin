@@ -50,7 +50,7 @@ def reset_demo_passwords() -> int:
     if (
         settings.app_env != "development"
         or settings.auth_mode != "session"
-        or database_name != "puiying_steven_demo"
+        or database_name != "steven_demo"
         or confirmation != "RESET_LOCAL_DEMO_ONLY"
         or not usernames
         or len(password) < 6
@@ -91,8 +91,8 @@ def sync_demo_accounts() -> int:
         settings.app_env != "development"
         or settings.auth_mode != "session"
         or database_url is None
-        or database_url.database != "puiying_steven_demo"
-        or database_url.username != "puiying_steven_demo_app"
+        or database_url.database != "steven_demo"
+        or database_url.username != "steven_demo_app"
         or confirmation != "SYNC_LOCAL_REDACTED_DEMO_ONLY"
         or len(password) < 6
     ):

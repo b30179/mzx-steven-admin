@@ -1,0 +1,61 @@
+name: Verify Steven Windows portable release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Draft release tag containing the reviewed candidate ZIP
+        required: true
+        type: string
+      zip_sha256:
+        description: SHA-256 of the reviewed ZIP
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  accept:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUTF8: '1'
+    permissions:
+      contents: write  # The draft asset is visible only to writers.
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Install browser acceptance harness
+        run: python -m pip install playwright==1.58.0
+      - name: Download the reviewed draft ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          ZIP_SHA256: ${{ inputs.zip_sha256 }}
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$' -or $env:ZIP_SHA256 -notmatch '^[a-fA-F0-9]{64}$') {
+            throw 'Invalid release inputs'
+          }
+          gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --pattern 'Steven-Portable-Windows-x64.zip' --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $asset = Join-Path $env:RUNNER_TEMP 'Steven-Portable-Windows-x64.zip'
+          if ((Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash -ne $env:ZIP_SHA256) { throw 'Release SHA-256 mismatch' }
+      - name: Verify exact ZIP, browsers, workflow and restart
+        env:
+          ZIP_SHA256: ${{ inputs.zip_sha256 }}
+        run: |
+          $asset = Join-Path $env:RUNNER_TEMP 'Steven-Portable-Windows-x64.zip'
+          python -B '04-开发实现/scripts/accept_windows_portable.py' --archive $asset --sha256 $env:ZIP_SHA256 --root (Join-Path $env:RUNNER_TEMP 'steven-receiver') --out (Join-Path $env:RUNNER_TEMP 'windows-receipt.json')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload the sanitized verification receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-acceptance-receipt
+          path: ${{ runner.temp }}/windows-receipt.json
+          if-no-files-found: error
