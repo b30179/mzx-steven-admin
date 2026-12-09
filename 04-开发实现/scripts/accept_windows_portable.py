@@ -8,7 +8,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
-import tempfile
+from xml.etree import ElementTree
 import zipfile
 
 from playwright.sync_api import expect, sync_playwright
@@ -97,7 +97,7 @@ def click_action(page, name, endpoint, modal=False, opinion=False, status=200):
         dialog = page.get_by_role("dialog")
         if opinion:
             dialog.locator("textarea").fill("脱敏验收：已核对原文和数量")
-        action = button(dialog, r"^確?确认$|^確認$")
+        action = button(dialog, r"^确认$|^確認$")
         with page.expect_response(lambda response: response.url.endswith("/" + endpoint) and
                                   response.request.method == "POST", timeout=15000) as event:
             action.click()
@@ -133,14 +133,14 @@ def fixture_records(page, root):
     quote = api(page, "quotes", "POST", {"subject": "某中学验收采购比价", "currency": "HKD", "is_demo": True})
     quote_path = "quotes/" + quote["id"]
     fresh = [json.loads((root / "samples" / f"fresh-supplier-{i}.json").read_text("utf-8"))["candidate"] for i in range(1, 4)]
-    items = {row["item_code"]: api(page, quote_path + "/items", "POST",
-             {key: row[key] for key in ("item_code", "item", "specification", "qty", "unit")})["id"]
-             for row in fresh[0]["items"]}
-    suppliers = []
+    for row in fresh[0]["items"]:
+        api(page, quote_path + "/items", "POST",
+            {key: row[key] for key in ("item_code", "item", "specification", "qty", "unit")})
+    items = {row["item_code"]: row["id"] for row in api(page, quote_path)["items"]}
     for seed in fresh:
-        supplier = api(page, quote_path + "/suppliers", "POST",
-                       {key: seed[key] for key in ("supplier_code", "supplier_name", "currency", "valid_until", "freight", "tax")})
-        suppliers.append(supplier["id"])
+        updated = api(page, quote_path + "/suppliers", "POST",
+                      {key: seed[key] for key in ("supplier_code", "supplier_name", "currency", "valid_until", "freight", "tax")})
+        supplier = next(row for row in updated["suppliers"] if row["supplier_code"] == seed["supplier_code"])
         for row in seed["items"]:
             api(page, quote_path + "/offer-lines", "POST", {"quote_supplier_id": supplier["id"],
                 "quote_item_id": items[row["item_code"]], "unit_price": row["unit_price"]})
@@ -170,8 +170,9 @@ def download(page, api_path, version, required):
     assert result.failure() is None
     data = Path(result.path()).read_bytes()
     with zipfile.ZipFile(io.BytesIO(data)) as office:
-        xml = "".join(office.read(name).decode("utf-8") for name in office.namelist()
-                      if name.endswith(".xml") and name.startswith(("word/document", "xl/")))
+        xml = "\n".join("".join(ElementTree.fromstring(office.read(name)).itertext())
+                       for name in office.namelist()
+                       if name.endswith(".xml") and name.startswith(("word/document", "xl/")))
     assert required in xml, required
     assert not re.search(r"\u57f9\s*\u82f1|\u9ec4\s*\u579a\s*\u94a7", xml)
     return sha256(data).hexdigest()
@@ -207,10 +208,23 @@ def verify_scan_review(operator, root):
     api(operator, candidate, "PATCH", {"revision": {"quotes": [expected]}})
     api(operator, candidate + "/confirm", "POST")
     assert api(operator, candidate)["status"] == "confirmed"
-    assert len(api(operator, prefix)["offer_lines"]) == 5
-    print("quotation scan: no writes before confirmation; currency and item-set guards passed", flush=True)
+    confirmed = api(operator, prefix)
+    assert len(confirmed["offer_lines"]) == 5
+    expired = api(operator, prefix + "/suppliers", "POST", {
+        "supplier_code": "SUP-EXPIRED", "supplier_name": "脱敏过期报价",
+        "currency": "HKD", "valid_until": str(TODAY - timedelta(days=1)), "freight": 0, "tax": 0,
+    })
+    expired_id = next(row["id"] for row in expired["suppliers"] if row["supplier_code"] == "SUP-EXPIRED")
+    for item in confirmed["items"]:
+        api(operator, prefix + "/offer-lines", "POST",
+            {"quote_supplier_id": expired_id, "quote_item_id": item["id"], "unit_price": 24})
+    comparison = api(operator, prefix)["comparison"]
+    assert not comparison["comparison_allowed"] and comparison["actual_offer_count"] == 10
+    assert comparison["warnings"]
+    print("quotation scan: no writes before confirmation; currency, item-set and expiry guards passed", flush=True)
     return {"before": "needs_review", "after": "confirmed", "offer_lines": 5,
-            "rejected_before_confirm": ["currency_mismatch", "item_set_mismatch"]}
+            "rejected_before_confirm": ["currency_mismatch", "item_set_mismatch"],
+            "expired_comparison_blocked": True}
 
 
 def acceptance(browser, root):

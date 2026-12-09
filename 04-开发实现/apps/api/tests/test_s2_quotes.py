@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from io import BytesIO
 
 import pytest
@@ -25,7 +25,7 @@ def workbook_bytes(*, offer_count: int = 15, currencies: tuple[str, str, str] = 
         items.append([f"ITEM-{index:03}", f"脱敏品项 {index}", "标准规格", quantity if index == 1 else index, "件"])
     suppliers = workbook.create_sheet("Suppliers")
     suppliers.append(["supplier_code", "supplier_name", "currency", "valid_until", "freight", "tax"])
-    valid_until = date(2026, 7, 15) if expired else date(2026, 8, 31)
+    valid_until = date.today() - timedelta(days=1) if expired else date.today() + timedelta(days=60)
     for index, currency in enumerate(currencies, start=1):
         suppliers.append([f"SUP-{index}", f"供应商 {index}（脱敏）", currency, valid_until, freight, tax])
     offers = workbook.create_sheet("Offers")
@@ -84,13 +84,15 @@ def test_14_offers_and_currency_mismatch_block_comparison(tmp_path):
     assert quote.comparison.lowest_supplier_id is None
 
 
-def test_expired_quote_is_prominent_warning_not_auto_selection(tmp_path):
+def test_expired_quote_is_prominent_and_blocks_comparison(tmp_path):
     service, _, _ = make_service(tmp_path)
     quote_id = create_empty_quote(service)
     preview = service.precheck_import(quote_id=quote_id, filename="expired.xlsx", content=workbook_bytes(expired=True), actor="steven.test")
     assert any(issue.code == "expired_quote" for issue in preview.issues)
     quote = service.confirm_import(quote_id, preview.batch_id, "steven.test")
-    assert quote.comparison.comparison_allowed is True
+    assert quote.comparison.comparison_allowed is False
+    assert quote.comparison.lowest_supplier_id is None
+    assert len(quote.comparison.blocking_reasons) == 3
     assert len(quote.comparison.warnings) == 3
     assert quote.recommended_supplier_id is None
 
@@ -215,7 +217,7 @@ def test_reuse_supplier_can_select_history_items_without_copying_prices(tmp_path
         QuoteSupplierReuseRequest(
             supplier_code="SUP-A",
             supplier_name="文具供应商甲（脱敏）",
-            valid_until=date(2026, 8, 31),
+            valid_until=date.today() + timedelta(days=60),
             item_codes=["ITEM-001", "ITEM-003"],
         ),
         "steven.test",
@@ -244,7 +246,7 @@ def test_reuse_supplier_rejects_item_not_in_approved_history(tmp_path):
             QuoteSupplierReuseRequest(
                 supplier_code="SUP-A",
                 supplier_name="文具供应商甲（脱敏）",
-                valid_until=date(2026, 8, 31),
+                valid_until=date.today() + timedelta(days=60),
                 item_codes=["ITEM-NOT-HISTORICAL"],
             ),
             "steven.test",

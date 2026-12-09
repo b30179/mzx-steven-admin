@@ -548,12 +548,15 @@ class StevenQuoteService:
             blocking_reasons.append("采购品项或供应商尚未录入。")
         warnings: list[str] = []
         ranking: list[dict] = []
+        today = date.today()
         for supplier in suppliers:
             subtotal = sum((offer.line_total for offer in offers_by_supplier[supplier.id]), Decimal("0"))
             supplier.subtotal = subtotal
             supplier.total = subtotal + supplier.freight + supplier.tax
-            if supplier.valid_until < date.today():
-                warnings.append(f"{supplier.supplier_name} 的报价已过期。")
+            if supplier.valid_until < today:
+                warning = f"{supplier.supplier_name} 的报价已过期。"
+                warnings.append(warning)
+                blocking_reasons.append(warning)
         comparison_allowed = not blocking_reasons
         if comparison_allowed:
             sorted_suppliers = sorted(suppliers, key=lambda supplier: (supplier.total, supplier.supplier_name))
@@ -566,7 +569,7 @@ class StevenQuoteService:
                     "freight": supplier.freight,
                     "tax": supplier.tax,
                     "total": supplier.total,
-                    "expired": supplier.valid_until < date.today(),
+                    "expired": supplier.valid_until < today,
                 }
                 for index, supplier in enumerate(sorted_suppliers, start=1)
             ]

@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from contextlib import contextmanager
 from copy import deepcopy
-from datetime import date, datetime, timezone
+from datetime import timedelta, date, datetime, timezone
 from decimal import Decimal
 import hashlib
 import json
@@ -197,9 +197,9 @@ class StevenQuoteRepository:
                 )
                 self._items[item.id] = item
             supplier_specs = [
-                ("SUP-A", "文具供应商甲（脱敏）", date(2026, 8, 15), "120", "80", ["42", "4.2", "8.5", "6", "12"]),
-                ("SUP-B", "文具供应商乙（脱敏）", date(2026, 8, 20), "180", "75", ["40", "4.5", "8", "6.2", "11.5"]),
-                ("SUP-C", "文具供应商丙（脱敏）", date(2026, 8, 10), "90", "100", ["43", "4", "8.2", "5.8", "12.5"]),
+                ("SUP-A", "文具供应商甲（脱敏）", date.today() + timedelta(days=35), "120", "80", ["42", "4.2", "8.5", "6", "12"]),
+                ("SUP-B", "文具供应商乙（脱敏）", date.today() + timedelta(days=40), "180", "75", ["40", "4.5", "8", "6.2", "11.5"]),
+                ("SUP-C", "文具供应商丙（脱敏）", date.today() + timedelta(days=30), "90", "100", ["43", "4", "8.2", "5.8", "12.5"]),
             ]
             items = self.items_for(job.id)
             for supplier_index, (code, name, valid_until, freight, tax, prices) in enumerate(supplier_specs, start=1):
