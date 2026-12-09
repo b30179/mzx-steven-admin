@@ -3,6 +3,7 @@
 <p align="center"><strong>从扫描资料到审批归档，统一处理标书、采购比价和库存盘点</strong></p>
 
 <p align="center">
+  <a href="https://b30179.github.io/mzx-steven-admin/#demo"><strong>在线体验采购比价</strong></a> ·
   <a href="#三分钟演示">三分钟演示</a> ·
   <a href="#产品截图">产品截图</a> ·
   <a href="#系统设计">系统设计</a> ·
@@ -42,7 +43,7 @@
 2. **90 秒讲一次采购。** 打开 3 家供应商、5 个品项的比价案例，指出过期报价，再打开人工推荐表单，最后查看 Excel 版本历史。这个案例覆盖规则校验、人工决策和留档。
 3. **60 秒讲一个难点和验证结果。** 挑下文一个案例，讲清当时遇到了什么、采取了什么措施、用什么证据验证，再补一句自己负责的部分。
 
-从 GitHub 文件页下载 HTML 后，可直接在浏览器打开。采购原型内可点击一条事项，再操作「导入报价」「人工推荐」「版本」。页面数据为脱敏演示样例。 [采购比价原型](04-开发实现/docs/open-design/steven-s2-quote-prototype.html) · [工作台原型](04-开发实现/docs/open-design/steven-dashboard-prototype.html)
+在线版直接打开采购样例。先用「导入报价」看币种和有效期拦截，再用「人工推荐」选择有效供应商并填写理由，最后在「版本」中模拟追加 v4 并核对 v1–v3。页面使用固定脱敏样例，刷新后重置。 [在线体验采购比价](https://b30179.github.io/mzx-steven-admin/#demo) · [工作台原型源码](04-开发实现/docs/open-design/steven-dashboard-prototype.html)
 
 ## 产品截图
 
@@ -179,6 +180,8 @@ flowchart TD
 </details>
 
 ## 验收与源码
+
+想核对 OCR 怎么验、哪些字段必须由人确认，可以先看一页验收证据。 [OCR 与人工确认验收](docs/showcase/quote-ocr-evidence.md)
 
 这是使用脱敏数据完成的本机 Demo。公开仓库提供后端、设计原型与验收资料。完整工作台运行需要配套前端和本机环境。
 

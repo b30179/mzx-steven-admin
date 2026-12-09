@@ -180,6 +180,8 @@
     .toast.show { opacity: 1; transform: translateY(0); }
     .toast .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--success); }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .demo-guide { margin-bottom: var(--space-6); padding: var(--space-3) var(--space-4); border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    .demo-guide p { margin: var(--space-1) 0 0; color: var(--muted); font-size: var(--text-sm); }
     @media (max-width: 850px) { .topbar { padding: 0 var(--container-gutter-tablet); } .main { padding: var(--space-6) var(--container-gutter-tablet); } .detail-grid { grid-template-columns: 1fr; } .stat-grid { grid-template-columns: repeat(2, 1fr); } .brand { min-width: auto; } .crumb { display: none; } }
     @media (max-width: 600px) { .topbar { height: 56px; padding: 0 var(--container-gutter-phone); } .main { padding: var(--space-5) var(--container-gutter-phone); } .page-header, .detail-header { display: block; } .page-header .btn { width: 100%; margin-top: var(--space-4); } .detail-header .back { margin-bottom: var(--space-3); } .detail-actions { margin: var(--space-4) 0 0; justify-content: flex-start; } .detail-actions .btn { flex: 1; } .toolbar { align-items: stretch; flex-direction: column; } .search { width: 100%; } .filters .field { flex: 1; } .stat-grid { grid-template-columns: 1fr 1fr; } .drawer { width: 100%; } .form-row { grid-template-columns: 1fr; } .user span { display: none; } h1 { font-size: 26px; } }
   </style>
@@ -193,6 +195,10 @@
     </header>
 
     <main class="main" data-od-id="quotes-main">
+      <section class="demo-guide" aria-label="演示說明">
+        <strong>採購比價演示 · 某中學脫敏樣例</strong>
+        <p>先看過期報價，再試填人工推薦，最後查看 Excel 版本。這是互動原型，表單與版本只保留在目前頁面，無需上傳檔案。</p>
+      </section>
       <section id="listView" class="view active" aria-label="採購事項列表" data-od-id="quote-list-view">
         <div class="page-header">
           <div>
@@ -229,9 +235,9 @@
         <div class="notice" data-od-id="comparison-warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div><strong>完整比較已阻斷</strong>供應商「華文供應」的 2 項報價已過期。系統價格排序保留作參考，完成有效報價覆核前不可視為完整比較。</div></div>
         <div class="stat-grid" data-od-id="quote-detail-summary">
           <div class="stat"><span class="stat-label">報價明細</span><span class="stat-value">15 / 15</span></div>
-          <div class="stat"><span class="stat-label">最低價排序</span><span class="stat-value">雅文書局</span></div>
+          <div class="stat"><span class="stat-label">最低報價（含過期）</span><span class="stat-value">華文供應</span></div>
           <div class="stat"><span class="stat-label">人工推薦</span><span id="recommendationStatus" class="stat-value">未填寫</span></div>
-          <div class="stat"><span class="stat-label">Excel 版本</span><span class="stat-value">v3</span></div>
+          <div class="stat"><span class="stat-label">Excel 版本</span><span id="latestVersion" class="stat-value">v3</span></div>
         </div>
         <div class="detail-grid">
           <div class="stack">
@@ -244,7 +250,7 @@
                 <tr><td>墨盒 HP 962XL 黑色<br><span class="subline">支裝 · 12 支</span></td><td>HK$ 218.00</td><td class="expired">HK$ 216.00 · 過期</td><td class="lowest">HK$ 215.50</td></tr>
                 <tr><td>雷射打印紙標籤 24 格<br><span class="subline">100 張 / 包 · 10 包</span></td><td>HK$ 68.00</td><td>HK$ 70.00</td><td class="lowest">HK$ 67.50</td></tr>
               </tbody></table></div>
-              <div class="calc-note"><strong>供應商總價：</strong>雅文書局 HK$ 2,812.00（含運費 HK$ 120、稅費 HK$ 0） · 華文供應 HK$ 2,795.50（含運費 HK$ 90、稅費 HK$ 0） · 文博貿易 HK$ 2,809.80（含運費 HK$ 130、稅費 HK$ 0）。此為系統計算，不構成推薦。</div>
+              <div class="calc-note"><strong>供應商總價：</strong>雅文書局 HK$ 6,956.00（含運費 HK$ 120、稅費 HK$ 0） · 華文供應 HK$ 6,930.00（含運費 HK$ 90、稅費 HK$ 0） · 文博貿易 HK$ 7,047.00（含運費 HK$ 130、稅費 HK$ 0）。此為系統計算，不構成推薦。</div>
             </section>
             <section class="panel" data-od-id="item-table-panel">
               <div class="panel-head"><div><h2>標準品項</h2><p class="help">規格由採購事項固定，導入時不接受供應商自行改寫。</p></div><button class="btn btn-quiet" type="button" data-drawer="auditDrawer">查看審計</button></div>
@@ -255,9 +261,9 @@
           </div>
           <aside class="panel" aria-label="供應商報價摘要" data-od-id="supplier-cards-panel">
             <div class="panel-head"><h2>供應商報價</h2><button class="btn btn-quiet" type="button" data-drawer="attachmentDrawer">附件</button></div>
-            <article class="vendor-card" data-od-id="supplier-yawen"><div class="vendor-top"><strong>雅文書局</strong><span class="status status-ok">有效</span><span class="vendor-total">HK$ 2,812.00</span></div><div class="vendor-meta"><span>運費 HK$ 120</span><span>稅費 HK$ 0</span><span>有效至 07-22</span><span>5 / 5 品項</span></div></article>
-            <article class="vendor-card" data-od-id="supplier-wahman"><div class="vendor-top"><strong>華文供應</strong><span class="status status-danger">2 項過期</span><span class="vendor-total">HK$ 2,795.50</span></div><div class="vendor-meta"><span>運費 HK$ 90</span><span>稅費 HK$ 0</span><span>有效至 07-14</span><span>5 / 5 品項</span></div></article>
-            <article class="vendor-card" data-od-id="supplier-manbo"><div class="vendor-top"><strong>文博貿易</strong><span class="status status-ok">有效</span><span class="vendor-total">HK$ 2,809.80</span></div><div class="vendor-meta"><span>運費 HK$ 130</span><span>稅費 HK$ 0</span><span>有效至 07-23</span><span>5 / 5 品項</span></div></article>
+            <article class="vendor-card" data-od-id="supplier-yawen"><div class="vendor-top"><strong>雅文書局</strong><span class="status status-ok">有效</span><span class="vendor-total">HK$ 6,956.00</span></div><div class="vendor-meta"><span>運費 HK$ 120</span><span>稅費 HK$ 0</span><span>有效至 07-22</span><span>5 / 5 品項</span></div></article>
+            <article class="vendor-card" data-od-id="supplier-wahman"><div class="vendor-top"><strong>華文供應</strong><span class="status status-danger">2 項過期</span><span class="vendor-total">HK$ 6,930.00</span></div><div class="vendor-meta"><span>運費 HK$ 90</span><span>稅費 HK$ 0</span><span>有效至 07-14</span><span>5 / 5 品項</span></div></article>
+            <article class="vendor-card" data-od-id="supplier-manbo"><div class="vendor-top"><strong>文博貿易</strong><span class="status status-ok">有效</span><span class="vendor-total">HK$ 7,047.00</span></div><div class="vendor-meta"><span>運費 HK$ 130</span><span>稅費 HK$ 0</span><span>有效至 07-23</span><span>5 / 5 品項</span></div></article>
           </aside>
         </div>
       </section>
@@ -271,7 +277,7 @@
   <aside id="attachmentDrawer" class="drawer" aria-hidden="true" aria-labelledby="attachmentTitle" role="dialog" data-od-id="attachment-drawer"><div class="drawer-head"><div><p class="eyebrow">人工留存</p><h2 id="attachmentTitle">報價附件</h2></div><button class="icon-btn close-layer" type="button" aria-label="關閉附件抽屜"><svg class="icon"><use href="#i-close"></use></svg></button></div><div class="drawer-body"><div class="version-row"><div class="version-top"><span>雅文書局_報價單.pdf</span><span>已核對</span></div><span class="version-meta">上載：2026-07-16 09:18 · 2.1 MB</span></div><div class="version-row"><div class="version-top"><span>華文供應_0716.xlsx</span><span>待更新</span></div><span class="version-meta">上載：2026-07-16 09:31 · 有效期異常</span></div><div class="version-row"><div class="version-top"><span>文博貿易_報價單.pdf</span><span>已核對</span></div><span class="version-meta">上載：2026-07-16 09:45 · 1.8 MB</span></div></div><div class="drawer-foot"><button class="btn close-layer" type="button">關閉</button></div></aside>
   <aside id="auditDrawer" class="drawer" aria-hidden="true" aria-labelledby="auditTitle" role="dialog" data-od-id="audit-drawer"><div class="drawer-head"><div><p class="eyebrow">可追溯記錄</p><h2 id="auditTitle">審計紀錄</h2></div><button class="icon-btn close-layer" type="button" aria-label="關閉審計抽屜"><svg class="icon"><use href="#i-close"></use></svg></button></div><div class="drawer-body"><div class="audit-row"><strong>Steven 開啟比價詳情</strong><span class="audit-meta">2026-07-16 14:35 · RQ-2026-0716-04</span></div><div class="audit-row"><strong>系統重新計算最低價排序</strong><span class="audit-meta">2026-07-16 14:22 · 僅供排序參考</span></div><div class="audit-row"><strong>Steven 確認雅文書局附件</strong><span class="audit-meta">2026-07-16 10:14 · 人工核對</span></div><div class="audit-row"><strong>華文供應報價標記為過期</strong><span class="audit-meta">2026-07-16 09:36 · 有效期規則</span></div></div><div class="drawer-foot"><button class="btn close-layer" type="button">關閉</button></div></aside>
 
-  <div id="recommendModal" class="modal-wrap" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="recommendTitle" data-od-id="recommend-modal"><div class="modal"><div class="modal-head"><p class="eyebrow">人工決策</p><h2 id="recommendTitle">填寫人工推薦</h2><p class="help">系統最低價排序為雅文書局。此表單預設不選擇供應商，且不會自動送審。</p></div><div class="modal-body"><div class="form-group"><label for="recommendVendor">推薦供應商</label><select id="recommendVendor" class="field"><option value="">請由人工選擇</option><option value="雅文書局">雅文書局（系統排序第 2）</option><option value="華文供應">華文供應（系統排序第 1，含過期項）</option><option value="文博貿易">文博貿易（系統排序第 3）</option></select><p class="help">選擇不會產生訂單或通知供應商。</p></div><div id="nonLowestFields" hidden><div class="form-group"><label for="nonLowestReason">非最低價理由</label><textarea id="nonLowestReason" class="field" placeholder="例如：交貨期、規格一致性或有效報價狀態"></textarea><p class="validation" id="reasonError">請填寫非最低價理由。</p></div><div class="form-group"><label for="approvalOpinion">審批意見</label><textarea id="approvalOpinion" class="field" placeholder="填寫供後續人工審批參考"></textarea><p class="validation" id="opinionError">請填寫審批意見。</p></div></div><div class="form-group"><label for="recommendNote">推薦備註</label><textarea id="recommendNote" class="field" placeholder="可選，僅作行政紀錄"></textarea></div></div><div class="modal-foot"><button class="btn close-modal" type="button">取消</button><button id="saveRecommendation" class="btn btn-primary" type="button">儲存人工推薦</button></div></div></div>
+  <div id="recommendModal" class="modal-wrap" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="recommendTitle" data-od-id="recommend-modal"><div class="modal"><div class="modal-head"><p class="eyebrow">人工決策</p><h2 id="recommendTitle">填寫人工推薦</h2><p class="help">華文供應報價最低，但有過期項。請選擇有效供應商，填寫推薦理由及供審批參考的意見。</p></div><div class="modal-body"><div class="form-group"><label for="recommendVendor">推薦供應商</label><select id="recommendVendor" class="field"><option value="">請由人工選擇</option><option value="雅文書局">雅文書局（系統排序第 2）</option><option value="華文供應" disabled>華文供應（有過期項）</option><option value="文博貿易">文博貿易（系統排序第 3）</option></select><p class="help">選擇不會產生訂單或通知供應商。</p></div><div id="nonLowestFields" hidden><div class="form-group"><label for="nonLowestReason">非最低價理由</label><textarea id="nonLowestReason" class="field" placeholder="例如：交貨期、規格一致性或有效報價狀態"></textarea><p class="validation" id="reasonError">請填寫非最低價理由。</p></div><div class="form-group"><label for="approvalOpinion">審批意見</label><textarea id="approvalOpinion" class="field" placeholder="填寫供後續人工審批參考"></textarea><p class="validation" id="opinionError">請填寫審批意見。</p></div></div><div class="form-group"><label for="recommendNote">推薦備註</label><textarea id="recommendNote" class="field" placeholder="可選，僅作行政紀錄"></textarea></div></div><div class="modal-foot"><button class="btn close-modal" type="button">取消</button><button id="saveRecommendation" class="btn btn-primary" type="button">儲存人工推薦</button></div></div></div>
   <div id="exportModal" class="modal-wrap" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="exportTitle" data-od-id="export-confirm-modal"><div class="modal"><div class="modal-head"><p class="eyebrow">確認導出</p><h2 id="exportTitle">建立 Excel 新版本？</h2></div><div class="modal-body"><p>將建立 <strong id="nextVersion">v4</strong>，保留既有版本及審計紀錄。導出內容只反映目前人工確認的資料，並不代表已審批或已下單。</p></div><div class="modal-foot"><button class="btn close-modal" type="button">取消</button><button id="confirmExport" class="btn btn-primary" type="button">確認建立新版本</button></div></div></div>
   <div id="toast" class="toast" role="status" aria-live="polite"><span class="dot"></span><span id="toastText">操作已完成</span></div>
   <svg class="sr-only" xmlns="http://www.w3.org/2000/svg"><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.4 2.5 17a2 2 0 0 0 1.7 3h15.6a2 2 0 0 0 1.7-3L13.7 3.4a2 2 0 0 0-3.4 0Z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></symbol></svg>
@@ -299,7 +305,10 @@
       document.querySelectorAll('.quote-row').forEach((button) => button.addEventListener('click', () => openDetail(button.dataset.id)));
     }
     function openDetail(id) {
-      if (id !== 'RQ-2026-0716-04') showToast('此原型聚焦展示 RQ-2026-0716-04 詳情流程。');
+      if (id !== 'RQ-2026-0716-04') {
+        showToast('請開啟 RQ-2026-0716-04 查看完整演示。');
+        return;
+      }
       listView.classList.remove('active'); detailView.classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
     function closeDetail() { detailView.classList.remove('active'); listView.classList.add('active'); }
@@ -334,8 +343,9 @@
       closeLayer(); showToast(`已儲存人工推薦：${vendor}。未送審、未下單。`);
     });
     document.getElementById('exportBtn').addEventListener('click', () => { document.getElementById('nextVersion').textContent = `v${version + 1}`; openModal('exportModal'); });
-    document.getElementById('confirmExport').addEventListener('click', () => { version += 1; const row = document.createElement('div'); row.className = 'version-row'; row.innerHTML = `<div class="version-top"><span>v${version} · 比價明細.xlsx</span><span>剛剛</span></div><span class="version-meta">由 Steven 導出 · 建立新版本，未覆蓋歷史</span>`; document.getElementById('versionList').prepend(row); closeLayer(); showToast(`Excel v${version} 已建立並加入版本紀錄。`); });
+    document.getElementById('confirmExport').addEventListener('click', () => { version += 1; document.getElementById('latestVersion').textContent = `v${version}`; const row = document.createElement('div'); row.className = 'version-row'; row.innerHTML = `<div class="version-top"><span>v${version} · 比價明細.xlsx</span><span>剛剛</span></div><span class="version-meta">由 Steven 導出 · 建立新版本，未覆蓋歷史</span>`; document.getElementById('versionList').prepend(row); closeLayer(); showToast(`Excel v${version} 已建立並加入版本紀錄。`); });
     renderQuotes();
+    if (location.hash === '#demo') openDetail('RQ-2026-0716-04');
   </script>
 </body>
 </html>

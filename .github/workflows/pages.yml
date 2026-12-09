@@ -1,0 +1,38 @@
+name: Publish Steven procurement demo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '04-开发实现/docs/open-design/steven-s2-quote-prototype.html'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Stage only the redacted prototype
+        run: |
+          mkdir -p site
+          cp '04-开发实现/docs/open-design/steven-s2-quote-prototype.html' site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
+        id: deployment
