@@ -86,6 +86,9 @@ def login(browser, role):
     page.locator('input[autocomplete="current-password"]').fill(DEMO_PASSWORD)
     page.locator('button[type="submit"]').click()
     page.wait_for_url("**/dashboard/steven", timeout=12000)
+    guide = page.get_by_role("dialog", name=re.compile("三步完成行政工作[閉闭][環环]"))
+    guide.get_by_role("button", name=re.compile("^[開开]始使用$")).click(timeout=12000)
+    expect(guide).to_have_count(0)
     for cookie in context.cookies(BASE):
         if cookie["name"] == "__Host-steven_session":
             assert cookie["secure"] and cookie["httpOnly"]
@@ -244,6 +247,7 @@ def acceptance(browser, root):
     ]
     checks = {}
     for route, entity, api_segment, submit, send_back, approve, reject, marker in modules:
+        print(f"Checking {route} from a browser", flush=True)
         url = f"{BASE}/dashboard/steven/{route}/{entity}"
         api_path = f"{api_segment}/{entity}"
         operator.goto(url)
