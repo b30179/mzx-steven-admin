@@ -1,13 +1,14 @@
 """Verify the exact release ZIP and exercise all three modules in a Windows browser."""
 import argparse
 from datetime import date, timedelta
-from hashlib import file_digest, sha256
+from hashlib import file_digest, sha1, sha256
 import io
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import ssl
 from xml.etree import ElementTree
 import zipfile
 
@@ -297,22 +298,26 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=False)
+    print("Verifying and extracting the reviewed ZIP", flush=True)
     manifest = extract(args.archive, args.sha256.lower(), root)
+    print(f"Verified all {len(manifest['files'])} packaged files", flush=True)
     certificate = None
+    thumbprint = None
     try:
-        for _ in range(2):
+        for attempt in range(1, 3):
+            print(f"Initialize and start attempt {attempt}", flush=True)
             script(root, "Initialize-StevenPortable.ps1")
             script(root, "Start-StevenPortable.ps1", "-NoBrowser")
+        print("Checking PostgreSQL, migration, HTTPS and OCR imports", flush=True)
         verify = script(root, "Verify-StevenPortable.ps1")
         assert "Portable verification passed." in verify.stdout
         state = json.loads((root / "data/runtime/portable-processes.json").read_text(encoding="utf-8-sig"))
         certificate = Path(state["certificate"])
-        report = subprocess.check_output(["certutil", "-hashfile", str(certificate), "SHA1"], text=True,
-                                         encoding="utf-8", errors="replace")
-        thumb = re.search(r"(?m)^[a-f0-9]{40}\s*$", report, flags=re.I)
-        assert thumb, "could not read test CA thumbprint"
-        subprocess.run(["certutil", "-user", "-addstore", "Root", str(certificate)], check=True,
-                       capture_output=True)
+        thumbprint = sha1(ssl.PEM_cert_to_DER_cert(certificate.read_text(encoding="ascii"))).hexdigest()
+        print("Trusting the generated loopback CA in the ephemeral runner", flush=True)
+        subprocess.run(["certutil.exe", "-user", "-addstore", "-f", "Root", str(certificate)],
+                       check=True, stdin=subprocess.DEVNULL, timeout=45)
+        print("Starting browser workflow checks", flush=True)
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="msedge")
             checks, scan = acceptance(browser, root)
@@ -337,8 +342,9 @@ def main():
         args.out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     finally:
         script(root, "Stop-StevenPortable.ps1", optional=True)
-        if certificate and "thumb" in locals() and thumb:
-            subprocess.run(["certutil", "-user", "-delstore", "Root", thumb[0].strip()], capture_output=True)
+        if thumbprint:
+            subprocess.run(["certutil.exe", "-user", "-delstore", "Root", thumbprint],
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
 
 
 if __name__ == "__main__":
