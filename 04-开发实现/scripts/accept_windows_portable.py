@@ -215,7 +215,12 @@ def verify_scan_review(operator, root):
         assert not api(operator, prefix)["offer_lines"]
 
     api(operator, candidate, "PATCH", {"revision": {"quotes": [expected]}})
-    api(operator, candidate + "/confirm", "POST")
+    operator.reload()
+    with operator.expect_response(lambda response: response.url.endswith("/" + candidate + "/confirm") and
+                                  response.request.method == "POST", timeout=15000) as confirmation:
+        button(operator, r"^(?:儲存並確認寫入|保存并确认写入)$").click()
+    assert confirmation.value.ok
+    operator.wait_for_url(f"**/dashboard/steven/{prefix}", timeout=12000)
     assert api(operator, candidate)["status"] == "confirmed"
     confirmed = api(operator, prefix)
     assert len(confirmed["offer_lines"]) == 5
@@ -243,7 +248,7 @@ def acceptance(browser, root):
     modules = [
         ("tenders", tender, "tenders", "submit", "return", r"^批准$", r"^退回$", "某中学验收采购文书"),
         ("quotes", quote, "quotes", "submit-approval", "reject", "审批人处理|審批人處理", "退回采购事项|退回採購事項", "某中学验收采购比价"),
-        ("inventory", count, "inventory-counts", "submit", "return", r"^批准$", r"^退回$", "验收白板笔"),
+        ("inventory", count, "inventory-counts", "submit", "return", r"^批[準准]$", r"^退回$", "验收白板笔"),
     ]
     checks = {}
     for route, entity, api_segment, submit, send_back, approve, reject, marker in modules:
@@ -266,6 +271,17 @@ def acceptance(browser, root):
             expect(panel).to_have_count(0)
         api(operator, api_path + "/export", "POST", expected=(403, 409, 422))
         for iteration in range(2):
+            if route == "inventory" and iteration == 1:
+                button(operator, r"^人工修[訂订][盤盘][點点]$").click()
+                editor = operator.locator(".inventory-count-dialog")
+                editor.get_by_label(re.compile(r"人工[確确][認认][補补][貨货]")).fill("19")
+                with operator.expect_response(lambda response: response.url.endswith("/" + api_path) and
+                                              response.request.method == "PATCH", timeout=15000) as revision:
+                    button(editor, r"^人工(?:確認儲存|确认保存)$").click()
+                assert revision.value.ok
+                line = revision.value.json()["data"]["lines"][0]
+                assert (line["difference_quantity"], line["confirmed_order_quantity"]) == (-8, 19)
+                expect(editor).to_have_count(0)
             if route == "quotes":
                 click_action(operator, r"^提交審批$|^提交审批$", api_path + "/" + submit, modal=True)
             else:
