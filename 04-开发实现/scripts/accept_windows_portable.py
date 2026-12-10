@@ -103,7 +103,7 @@ def button(page, name):
 def click_action(page, name, endpoint, modal=False, opinion=False, status=200):
     button(page, name).click()
     if modal:
-        dialog = page.get_by_role("dialog")
+        dialog = page.locator('.confirm-dialog[role="dialog"]')
         if opinion:
             dialog.locator("textarea").fill("脱敏验收：已核对原文和数量")
         action = button(dialog, r"^确认$|^確認$")
@@ -286,6 +286,9 @@ def acceptance(browser, root):
         for _ in range(2):
             if route == "quotes":
                 click_action(operator, "^版本化[匯汇導导]出$", api_path + "/export", modal=True)
+                versions_drawer = operator.locator('.quote-drawer[role="dialog"]')
+                versions_drawer.get_by_role("button", name="×", exact=True).click()
+                expect(versions_drawer).to_have_count(0)
             else:
                 submit_or_export(operator, r"生成正式 (?:Word|Excel) 新版本", api_path + "/export")
         versions = api(operator, api_path + "/versions")
