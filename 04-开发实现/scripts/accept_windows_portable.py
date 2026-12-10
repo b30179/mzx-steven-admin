@@ -209,8 +209,6 @@ def verify_scan_review(operator, root, media):
     assert api(operator, candidate)["status"] == "needs_review"
     assert not api(operator, prefix)["offer_lines"]
     assert not api(operator, prefix)["suppliers"]
-    if media:
-        capture_scan_review(operator, media)
 
     expected["quote_date"] = str(TODAY)
     for field, invalid_value in (("currency", "USD"), ("items", expected["items"][:-1])):
@@ -221,6 +219,8 @@ def verify_scan_review(operator, root, media):
 
     api(operator, candidate, "PATCH", {"revision": {"quotes": [expected]}})
     operator.reload()
+    if media:
+        capture_scan_review(operator, media)
     with operator.expect_response(lambda response: response.url.endswith("/" + candidate + "/confirm") and
                                   response.request.method == "POST", timeout=15000) as confirmation:
         button(operator, r"^(?:儲存並確認寫入|保存并确认写入)$").click()

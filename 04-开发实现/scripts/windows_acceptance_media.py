@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import expect
 
 
-VIEWPORT = {"width": 1440, "height": 900}
+VIEWPORT = {"width": 1680, "height": 1000}
 MODULES = {
     "tenders": ("tender", ".tender-preview", ".tender-version-list"),
     "quotes": ("quote", ".quote-table.matrix", ".quote-drawer"),
@@ -15,7 +15,9 @@ MODULES = {
 
 def capture_scan_review(page, output):
     page.set_viewport_size(VIEWPORT)
-    expect(page.locator(".scan-review-header")).to_be_visible()
+    review_form = page.locator(".review-form-panel")
+    expect(review_form.locator(".supplier-items-table tbody tr")).to_have_count(5)
+    review_form.evaluate("(panel) => panel.scrollIntoView({block: 'start'})")
     page.screenshot(path=output / "quote-scan-review.png", animations="disabled")
 
 
@@ -46,7 +48,12 @@ def capture_module(browser, session, route, url, output):
             page.wait_for_timeout(350)
             print(f"Saving {name} version history", flush=True)
             page.screenshot(path=output / f"{name}-versions.png", animations="disabled")
-            page.wait_for_timeout(5300)
+            page.wait_for_timeout(4600)
+            if route in {"tenders", "inventory"}:
+                page.get_by_role("button", name=re.compile(r"^查看事[項项][審审][計计]$")).click()
+                drawer = page.locator('.review-drawer[role="dialog"]')
+                expect(drawer.locator(".audit-list article").first).to_be_visible()
+                page.wait_for_timeout(4100)
         finally:
             context.close()
         video.save_as(output / f"{name}.webm")
