@@ -12,6 +12,8 @@ import sys
 import tempfile
 import zipfile
 
+from portable_privacy import contains_private_text, redact_school
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 from app.core.passwords import hash_password
@@ -20,7 +22,6 @@ RUNTIME_SHA = "3f4ae474c6e2bc333036978e61ae71e17cc6bda1dd0a265ff4821942195be290"
 RUNTIME_PREFIX = "Steven_Portable_Demo_20260718/"
 DEMO_PASSWORD = "Steven-Local-Demo-26!"
 SEED_TABLES = {"alembic_version", "permissions", "role_permissions", "roles", "steven_templates", "user_roles", "users"}
-PRIVATE = re.compile(r"\u57f9\s*\u82f1|\u9ec4\s*\u579a\s*\u94a7|(?i:pui[ _. -]*ying|Huang[ _. -]*Yaojun|Yaojun[ _. -]*Huang|sk-[A-Za-z0-9_-]{24,})")
 EXCLUDE = {"__pycache__", ".git", ".env", ".env.local", "secrets", "logs", "PG_VERSION", "paddlehub"}
 
 
@@ -91,7 +92,7 @@ def seed_database(stage):
             row[columns.index(key)] = value
     replacement = users[1] + "\n".join("\t".join(row) for row in rows) + "\n" + users[4]
     payload = payload[:users.start()] + replacement + payload[users.end():]
-    payload = re.sub(r"(?i)pui[ _. -]*ying(?:\s+middle\s+school)?|\u57f9\s*\u82f1(?:中[学學])?", "某中学", payload)
+    payload = redact_school(payload)
     sql.write_text(payload, encoding="utf-8", newline="\n")
     assert set(re.findall(r"^COPY public\.(\w+) ", payload, re.M)) <= SEED_TABLES
 
@@ -185,7 +186,7 @@ def scan(stage):
         if not path.is_file():
             continue
         relative = path.relative_to(stage)
-        if PRIVATE.search(relative.as_posix()):
+        if contains_private_text(relative.as_posix()):
             raise ValueError(f"private_archive_filename:{relative.parent}")
         if relative.parts[0] == "runtime" or "node_modules" in relative.parts or "official_models" in relative.parts:
             continue
@@ -197,7 +198,7 @@ def scan(stage):
                 pdf.close()
         else:
             text = path.read_bytes().decode("utf-8", errors="ignore")
-        if PRIVATE.search(text):
+        if contains_private_text(text):
             raise ValueError(f"private_archive_content:{relative}")
         checked += 1
     print(f"owned files passed privacy scan: {checked}", flush=True)

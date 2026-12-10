@@ -10,6 +10,8 @@ import re
 import sys
 import unicodedata
 
+from portable_privacy import contains_private_text
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps" / "api"))
 
@@ -24,10 +26,6 @@ from app.modules.document_intelligence.schemas import AiStructuringRequest, OcrR
 FIELDS = ("item", "currency", "unit_price", "valid_until")
 NUMBERS = re.compile(r"(?<![\d.])[+-]?\d+(?:,\d{3})*(?:\.\d+)?(?![\d.])")
 DATES = re.compile(r"(?<!\d)(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})(?!\d)")
-PRIVATE_TEXT = re.compile(
-    r"\u57f9\s*\u82f1|\u9ec4\s*\u579a\s*\u94a7|"
-    r"(?i:Huang[\s_.-]*Yaojun|Yaojun[\s_.-]*Huang|sk-[A-Za-z0-9_-]{20,})"
-)
 
 
 def digest(path):
@@ -137,7 +135,7 @@ def main():
             file_id=sample.stem, document_type="quotation", purpose="quotation_extraction",
             request_id="eval-" + sample.stem, content=sample.read_bytes(), mime_type=media_type,
         ))
-        if PRIVATE_TEXT.search(result.text):
+        if contains_private_text(result.text):
             raise ValueError("fixture_failed_privacy_scan")
         receipt = {
             "sample": sample.name, "sample_sha256": digest(sample), "labels_sha256": digest(annotation),
@@ -160,7 +158,7 @@ def main():
                 actual = field_values(quotes[0])
                 counts, changes, extra = score_candidate(known, actual)
                 safe_output = json.dumps([changes, extra], ensure_ascii=False)
-                if PRIVATE_TEXT.search(safe_output):
+                if contains_private_text(safe_output):
                     raise ValueError("model_output_failed_privacy_scan")
                 receipt.update(live_status="measured", field_results=counts,
                                reference_corrections=changes, extra_item_codes=extra)

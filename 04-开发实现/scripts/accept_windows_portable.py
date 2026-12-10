@@ -14,6 +14,8 @@ import zipfile
 
 from playwright.sync_api import expect, sync_playwright
 
+from portable_privacy import contains_private_text
+
 BASE = "https://localhost:15443"
 DEMO_PASSWORD = "Steven-Local-Demo-26!"
 TODAY = date.today()
@@ -183,7 +185,7 @@ def download(page, api_path, version, required):
                        for name in office.namelist()
                        if name.endswith(".xml") and name.startswith(("word/document", "xl/")))
     assert required in xml, required
-    assert not re.search(r"\u57f9\s*\u82f1|\u9ec4\s*\u579a\s*\u94a7", xml)
+    assert not contains_private_text(xml)
     return sha256(data).hexdigest()
 
 
@@ -309,6 +311,7 @@ def acceptance(browser, root):
                 submit_or_export(operator, r"生成正式 (?:Word|Excel) 新版本", api_path + "/export")
         versions = api(operator, api_path + "/versions")
         assert sorted(int(row["version_number"]) for row in versions) == [1, 2]
+        assert len({row["id"] for row in versions}) == len({row["filename"] for row in versions}) == 2
         checks[route] = {"id": entity, "api": api_path, "marker": marker,
                          "hashes": [download(operator, api_path, v, marker) for v in (1, 2)],
                          "audit_events": len(api(operator, api_path + "/audit-events"))}
@@ -384,7 +387,10 @@ def main():
             browser = p.chromium.launch(channel="msedge")
             operator = login(browser, "Steven")
             for route, row in checks.items():
-                operator.goto(f"{BASE}/dashboard/steven/{route}/{row['id']}")
+                response = operator.goto(f"{BASE}/dashboard/steven/{route}/{row['id']}")
+                assert response and response.ok
+                stored = api(operator, row["api"])
+                assert stored["id"] == row["id"] and stored["status"] in {"approved", "exported"}
                 assert [download(operator, row["api"], v, row["marker"]) for v in (1, 2)] == row["hashes"]
                 assert len(api(operator, row["api"] + "/audit-events")) >= row["audit_events"]
                 row["restart"] = "verified"
