@@ -319,9 +319,20 @@ def main():
         state = json.loads((root / "data/runtime/portable-processes.json").read_text(encoding="utf-8-sig"))
         certificate = Path(state["certificate"])
         thumbprint = sha1(ssl.PEM_cert_to_DER_cert(certificate.read_text(encoding="ascii"))).hexdigest()
-        print("Trusting the generated loopback CA in the ephemeral runner", flush=True)
-        subprocess.run(["certutil.exe", "-user", "-addstore", "-f", "Root", str(certificate)],
-                       check=True, stdin=subprocess.DEVNULL, timeout=45)
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            raise RuntimeError("Certificate installation is reserved for the disposable Actions runner")
+        expected_ca = root / "data/runtime/caddy-storage/pki/authorities/local/root.crt"
+        if not certificate.samefile(expected_ca):
+            raise RuntimeError("Unexpected loopback CA path")
+        print("Trusting only the generated loopback CA in the ephemeral runner", flush=True)
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             r"$ErrorActionPreference='Stop'; $c=Import-Certificate -FilePath $env:STEVEN_RUNNER_CA "
+             r"-CertStoreLocation 'Cert:\LocalMachine\Root'; "
+             r"if ($c.Thumbprint -ne $env:STEVEN_RUNNER_CA_SHA1) { throw 'CA fingerprint mismatch' }"],
+            env={**os.environ, "STEVEN_RUNNER_CA": str(expected_ca), "STEVEN_RUNNER_CA_SHA1": thumbprint},
+            check=True, stdin=subprocess.DEVNULL, timeout=45,
+        )
         print("Starting browser workflow checks", flush=True)
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="msedge")
@@ -347,8 +358,8 @@ def main():
         args.out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     finally:
         script(root, "Stop-StevenPortable.ps1", optional=True)
-        if thumbprint:
-            subprocess.run(["certutil.exe", "-user", "-delstore", "Root", thumbprint],
+        if thumbprint and os.environ.get("GITHUB_ACTIONS") == "true":
+            subprocess.run(["certutil.exe", "-delstore", "Root", thumbprint],
                            stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
 
 
