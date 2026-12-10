@@ -294,6 +294,31 @@ def acceptance(browser, root):
     return checks, verify_scan_review(operator, root)
 
 
+def runner_ca_store(certificate, thumbprint, *, add):
+    # Use the native store API so headless Windows needs no certificate provider drive.
+    command = r"""
+$ErrorActionPreference = 'Stop'
+$cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+    $env:STEVEN_RUNNER_CA
+)
+if ($cert.Thumbprint -ne $env:STEVEN_RUNNER_CA_SHA1) { throw 'CA fingerprint mismatch' }
+$store = [System.Security.Cryptography.X509Certificates.X509Store]::new(
+    'Root', [System.Security.Cryptography.X509Certificates.StoreLocation]::LocalMachine
+)
+try {
+    $store.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
+    if ($env:STEVEN_RUNNER_CA_OPERATION -eq 'add') { $store.Add($cert) }
+    else { $store.Remove($cert) }
+} finally {
+    $store.Close()
+}
+"""
+    env = {**os.environ, "STEVEN_RUNNER_CA": str(certificate),
+           "STEVEN_RUNNER_CA_SHA1": thumbprint, "STEVEN_RUNNER_CA_OPERATION": "add" if add else "remove"}
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
+                   env=env, check=True, stdin=subprocess.DEVNULL, timeout=45)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
@@ -325,14 +350,7 @@ def main():
         if not certificate.samefile(expected_ca):
             raise RuntimeError("Unexpected loopback CA path")
         print("Trusting only the generated loopback CA in the ephemeral runner", flush=True)
-        subprocess.run(
-            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
-             r"$ErrorActionPreference='Stop'; $c=Import-Certificate -FilePath $env:STEVEN_RUNNER_CA "
-             r"-CertStoreLocation 'Cert:\LocalMachine\Root'; "
-             r"if ($c.Thumbprint -ne $env:STEVEN_RUNNER_CA_SHA1) { throw 'CA fingerprint mismatch' }"],
-            env={**os.environ, "STEVEN_RUNNER_CA": str(expected_ca), "STEVEN_RUNNER_CA_SHA1": thumbprint},
-            check=True, stdin=subprocess.DEVNULL, timeout=45,
-        )
+        runner_ca_store(expected_ca, thumbprint, add=True)
         print("Starting browser workflow checks", flush=True)
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="msedge")
@@ -359,8 +377,7 @@ def main():
     finally:
         script(root, "Stop-StevenPortable.ps1", optional=True)
         if thumbprint and os.environ.get("GITHUB_ACTIONS") == "true":
-            subprocess.run(["certutil.exe", "-delstore", "Root", thumbprint],
-                           stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+            runner_ca_store(certificate, thumbprint, add=False)
 
 
 if __name__ == "__main__":
