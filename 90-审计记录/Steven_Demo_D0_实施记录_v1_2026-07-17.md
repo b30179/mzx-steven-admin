@@ -78,7 +78,7 @@
 ## 6. 未执行事项
 
 - 未启动或连接 `postgresql-x64-18`。
-- 未创建 `puiying_steven_demo` 或最低权限数据库账号。
+- 未创建 `steven_demo` 或最低权限数据库账号。
 - 未执行 PostgreSQL 空库 migration、bootstrap、重启恢复或并发 smoke。
 - 未调用 Azure Document Intelligence。
 - 未调用 DeepSeek。

@@ -1,10 +1,10 @@
 # Open Design Steven Dashboard 成功记录
 
-- 项目：`puiying-steven-dashboard-phase1`
+- 项目：`steven-dashboard-phase1`
 - Conversation：`3a704ea4-8e44-4198-99ea-462848834ee3`
 - Run：`0aa4823c-8ec2-42dd-89ef-cbe90a3a4508`
 - 状态：`succeeded`
-- 原始预览：`http://127.0.0.1:3446/api/projects/puiying-steven-dashboard-phase1/raw/index.html`
+- 原始预览：`http://127.0.0.1:3446/api/projects/steven-dashboard-phase1/raw/index.html`
 
 ## Open Design 产物
 

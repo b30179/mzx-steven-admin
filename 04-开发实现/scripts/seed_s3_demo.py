@@ -9,7 +9,7 @@ from sqlalchemy.engine import make_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 API_ROOT = PROJECT_ROOT / "apps" / "api"
-EXPECTED_DATABASE = "puiying_steven_demo"
+EXPECTED_DATABASE = "steven_demo"
 
 sys.path.insert(0, str(API_ROOT))
 
@@ -273,7 +273,7 @@ def main() -> int:
         print("S3 Demo seed requires AUTH_MODE=session and DATABASE_URL.", file=sys.stderr)
         return 2
     if make_url(settings.database_url).database != EXPECTED_DATABASE:
-        print("Refusing to seed a database other than puiying_steven_demo.", file=sys.stderr)
+        print("Refusing to seed a database other than steven_demo.", file=sys.stderr)
         return 2
     if settings.ocr_enabled or settings.ai_structuring_enabled:
         print("S3 Demo seed requires offline OCR/AI.", file=sys.stderr)

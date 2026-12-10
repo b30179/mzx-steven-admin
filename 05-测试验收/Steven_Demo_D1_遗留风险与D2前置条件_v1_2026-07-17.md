@@ -8,9 +8,9 @@
 
 ### P0-1：Demo 数据库角色连接隔离（已关闭）
 
-固定角色：`puiying_steven_demo_app`
+固定角色：`steven_demo_app`
 
-2026-07-17 已在 PostgreSQL 18 实际运行的 `pg_hba.conf` 中，新增仅针对该角色的 localhost allow/deny 四条规则：目标库 `puiying_steven_demo` 允许，其他数据库明确 reject；allow 在 deny 前。已先创建完整时间戳备份，随后 reload 成功，未重启服务，未改其他角色或数据库 ACL。
+2026-07-17 已在 PostgreSQL 18 实际运行的 `pg_hba.conf` 中，新增仅针对该角色的 localhost allow/deny 四条规则：目标库 `steven_demo` 允许，其他数据库明确 reject；allow 在 deny 前。已先创建完整时间戳备份，随后 reload 成功，未重启服务，未改其他角色或数据库 ACL。
 
 复测：`04-开发实现/scripts/verify_steven_demo_d1_postgres.py` 返回 **exit 0**，其中：
 

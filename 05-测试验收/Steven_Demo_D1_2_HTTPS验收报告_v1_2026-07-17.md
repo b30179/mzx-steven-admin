@@ -14,14 +14,14 @@
   → Next.js 127.0.0.1:4300
   → Next.js 同源 API Proxy
   → FastAPI 127.0.0.1:9000
-  → puiying_steven_demo
+  → steven_demo
 ```
 
 运行状态证据：
 
 - Caddy、Next.js、FastAPI 和 Caddy admin 均监听 loopback。
 - 运行状态文件为 `phase=ready`。
-- `/health` 显示 `AUTH_MODE=session`、持久化模式为 `postgresql`、数据库为 `puiying_steven_demo`。
+- `/health` 显示 `AUTH_MODE=session`、持久化模式为 `postgresql`、数据库为 `steven_demo`。
 - Session、平台审计、S2 报价与 Excel 版本元数据均使用 PostgreSQL，不回退 InMemory Repository。
 
 ## 2. 已由真实 PostgreSQL、HTTPS 和人工浏览器验证
@@ -32,8 +32,8 @@
 |---|---|---|
 | `https://localhost:15443/login` 无证书警告 | 通过 | 人工浏览器验收；当前用户已信任项目 Caddy 本地根证书 |
 | 登录成功 | 通过 | 人工浏览器验收；真实 HTTPS 运行日志记录 HTTP 200 |
-| `__Host-puiying_session` 属性 | `Secure`、`HttpOnly`、`SameSite=Lax`、`Path=/` | 人工浏览器验收 |
-| `__Host-puiying_csrf` 属性 | `Secure`、`SameSite=Lax`、`Path=/` | 人工浏览器验收 |
+| `__Host-steven_session` 属性 | `Secure`、`HttpOnly`、`SameSite=Lax`、`Path=/` | 人工浏览器验收 |
+| `__Host-steven_csrf` 属性 | `Secure`、`SameSite=Lax`、`Path=/` | 人工浏览器验收 |
 | 刷新后 Session 保持 | 通过 | 人工浏览器验收；`/api/v1/auth/me` 返回 200 |
 | Dashboard 正常读取 | 通过 | 人工浏览器验收；真实 HTTPS 日志返回 200 |
 | S2 采购比价页面正常读取 | 通过 | 人工浏览器验收；真实 HTTPS 日志返回 200 |

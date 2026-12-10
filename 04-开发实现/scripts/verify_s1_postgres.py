@@ -17,7 +17,7 @@ from sqlalchemy.engine import make_url
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 API_ROOT = PROJECT_ROOT / "apps" / "api"
-EXPECTED_DATABASE = "puiying_steven_demo"
+EXPECTED_DATABASE = "steven_demo"
 EXPECTED_REVISION = "20260717_0012"
 EXPECTED_TABLES = {
     "steven_templates",

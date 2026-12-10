@@ -12,8 +12,8 @@
 2. 经用户保存本机 `pgpass.conf` 后验证管理员维护连接；未在聊天、代码、日志或报告中输出密码或明文连接串。
 3. 启动服务并确认 `127.0.0.1:5432` 接受连接。
 4. 仅按固定名称检查和创建：
-   - 角色 `puiying_steven_demo_app`
-   - 数据库 `puiying_steven_demo`
+   - 角色 `steven_demo_app`
+   - 数据库 `steven_demo`
 5. 未枚举、修改或删除其他数据库名称、schema 或数据。
 6. 未删除本轮创建的数据库、角色、migration 记录、业务数据、文件和失败证据。
 7. 验证结束时 PostgreSQL 服务保持 `Running / Manual`。

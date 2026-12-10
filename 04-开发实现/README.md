@@ -104,7 +104,7 @@ S3 OCR `inventory_sheet_extraction` 与 AI `inventory_exception_explanation` 仅
 前置条件：
 
 - 既有 Windows 服务 `postgresql-x64-18` 已安装；若服务已停止，一键启动与 dry-run 重置入口会请求一次 Windows UAC，仅用于启动该既有服务，不修改其启动类型或配置；
-- 既有数据库 `puiying_steven_demo`、角色 `puiying_steven_demo_app` 和 `%APPDATA%\postgresql\pgpass.conf` 凭据条目可用；
+- 既有数据库 `steven_demo`、角色 `steven_demo_app` 和 `%APPDATA%\postgresql\pgpass.conf` 凭据条目可用；
 - 项目 `.venv` 已按 `apps/api/requirements.txt` 安装依赖。
 - 项目级 Caddy 位于 `tools/caddy/caddy.exe`，不注册系统服务、不修改 PATH。
 

@@ -39,7 +39,7 @@ def login(client: TestClient, username: str, password: str = TEST_PASSWORD, head
 
 
 def csrf_headers(client: TestClient, origin: str = TEST_ORIGIN) -> dict[str, str]:
-    return {"Origin": origin, "X-CSRF-Token": client.cookies.get("__Host-puiying_csrf")}
+    return {"Origin": origin, "X-CSRF-Token": client.cookies.get("__Host-steven_csrf")}
 
 
 def secured_write(client: TestClient, method: str, path: str, **kwargs):
@@ -51,7 +51,7 @@ def test_unauthenticated_invalid_expired_and_revoked_sessions_return_401():
     application, repository, _ = session_app(("steven", {"operator"}))
     client = TestClient(application, base_url="https://testserver")
     assert client.get("/api/v1/steven/dashboard").status_code == 401
-    client.cookies.set("__Host-puiying_session", "invalid-token")
+    client.cookies.set("__Host-steven_session", "invalid-token")
     assert client.get("/api/v1/steven/dashboard").status_code == 401
     client.cookies.clear()
     assert login(client, "steven").status_code == 200
@@ -131,7 +131,7 @@ def test_csrf_cookie_header_and_origin_are_required_for_session_writes():
     assert invalid_origin.json()["error"]["code"] == "origin_not_allowed"
 
     no_session = TestClient(application, base_url=TEST_ORIGIN)
-    no_session.cookies.set("__Host-puiying_csrf", "csrf-only")
+    no_session.cookies.set("__Host-steven_csrf", "csrf-only")
     missing_session = no_session.post(path, json=payload, headers={"Origin": TEST_ORIGIN, "X-CSRF-Token": "csrf-only"})
     assert missing_session.status_code == 403
     assert missing_session.json()["error"]["code"] == "csrf_validation_failed"
@@ -150,7 +150,7 @@ def test_missing_and_invalid_sessions_create_traceable_security_events():
     application, repository, _ = session_app(("steven", {"operator"}))
     client = TestClient(application, base_url=TEST_ORIGIN)
     assert client.get("/api/v1/steven/dashboard").status_code == 401
-    client.cookies.set("__Host-puiying_session", "invalid-token")
+    client.cookies.set("__Host-steven_session", "invalid-token")
     assert client.get("/api/v1/steven/dashboard").status_code == 401
     reasons = {
         event["details"]["reason"]
@@ -219,7 +219,7 @@ def test_environment_startup_guards():
     with pytest.raises(RuntimeError, match="AUTH_MODE=mock"):
         create_app(Settings(app_env="staging", auth_mode="mock", demo_seed_enabled=False), InMemoryAuthRepository())
     with pytest.raises(RuntimeError, match="DEMO_SEED_ENABLED"):
-        create_app(Settings(app_env="production", auth_mode="session", demo_seed_enabled=True, database_url="postgresql+psycopg://placeholder:placeholder@db/puiying_steven_production"), InMemoryAuthRepository())
+        create_app(Settings(app_env="production", auth_mode="session", demo_seed_enabled=True, database_url="postgresql+psycopg://placeholder:placeholder@db/steven_production"), InMemoryAuthRepository())
 
 
 def test_production_session_mode_can_start_with_injected_repository_and_no_demo_seed():
@@ -227,7 +227,7 @@ def test_production_session_mode_can_start_with_injected_repository_and_no_demo_
         app_env="production",
         auth_mode="session",
         demo_seed_enabled=False,
-        database_url="postgresql+psycopg://service:secret-placeholder@db/puiying_steven_production",
+        database_url="postgresql+psycopg://service:secret-placeholder@db/steven_production",
         file_storage_root="/mnt/nas/steven",
         rate_limit_mode="gateway",
         trusted_proxy_cidrs=("10.0.0.0/8",),
@@ -337,7 +337,7 @@ def test_controlled_demo_password_reset_revokes_sessions_and_never_prints_passwo
         app_env="development",
         auth_mode="session",
         demo_seed_enabled=False,
-        database_url="postgresql+psycopg://demo@127.0.0.1/puiying_steven_demo",
+        database_url="postgresql+psycopg://demo@127.0.0.1/steven_demo",
         file_storage_root="./data/development",
         allowed_origins=("https://localhost:15443",),
     )
@@ -403,7 +403,7 @@ def test_demo_account_sync_cli_rejects_wrong_boundary_and_never_prints_password(
         app_env="test",
         auth_mode="session",
         demo_seed_enabled=False,
-        database_url="postgresql+psycopg://puiying_steven_demo_app@127.0.0.1/puiying_steven_demo",
+        database_url="postgresql+psycopg://steven_demo_app@127.0.0.1/steven_demo",
         file_storage_root="./data/test",
     )
     monkeypatch.setattr(cli.Settings, "from_env", classmethod(lambda cls: settings))
@@ -424,7 +424,7 @@ def test_demo_account_sync_cli_succeeds_without_secret_output(monkeypatch, capsy
         app_env="development",
         auth_mode="session",
         demo_seed_enabled=False,
-        database_url="postgresql+psycopg://puiying_steven_demo_app@127.0.0.1/puiying_steven_demo",
+        database_url="postgresql+psycopg://steven_demo_app@127.0.0.1/steven_demo",
         file_storage_root="./data/development",
         allowed_origins=("https://localhost:15443",),
     )

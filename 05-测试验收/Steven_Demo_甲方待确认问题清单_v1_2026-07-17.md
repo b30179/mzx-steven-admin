@@ -49,7 +49,7 @@ D1 联网前必须确认：
 D1 开始前需要项目负责人明确批准：
 
 - 启动/连接本机 `postgresql-x64-18` 服务。
-- 创建独立数据库 `puiying_steven_demo`。
+- 创建独立数据库 `steven_demo`。
 - 创建独立最低权限应用账号。
 - 提供受控 migration/bootstrap 凭据和独立文件根目录。
 - 执行 `alembic upgrade head`、脱敏 seed、API 重启恢复与并发 smoke。

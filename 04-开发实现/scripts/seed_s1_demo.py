@@ -23,8 +23,8 @@ def main() -> int:
         print("DATABASE_URL is required.", file=sys.stderr)
         return 2
     parsed = make_url(database_url)
-    if parsed.database != "puiying_steven_demo":
-        print("Refusing to seed a database other than puiying_steven_demo.", file=sys.stderr)
+    if parsed.database != "steven_demo":
+        print("Refusing to seed a database other than steven_demo.", file=sys.stderr)
         return 2
 
     from app.modules.steven.postgres_tender_repository import PostgresTenderRepository

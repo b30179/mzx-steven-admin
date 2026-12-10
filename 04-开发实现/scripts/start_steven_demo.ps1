@@ -82,7 +82,7 @@ if (-not (Microsoft.PowerShell.Management\Test-Path -LiteralPath $caddyConfig)) 
 if (-not (Microsoft.PowerShell.Management\Test-Path -LiteralPath $pgpass)) {
     throw "Approved PostgreSQL pgpass file is missing."
 }
-if (-not (Select-String -LiteralPath $pgpass -Pattern '^127\.0\.0\.1:5432:puiying_steven_demo:puiying_steven_demo_app:' -Quiet)) {
+if (-not (Select-String -LiteralPath $pgpass -Pattern '^127\.0\.0\.1:5432:steven_demo:steven_demo_app:' -Quiet)) {
     throw "Approved Demo database credential entry is missing from pgpass.conf."
 }
 function Ensure-StevenPostgresService {
@@ -171,7 +171,7 @@ if (Microsoft.PowerShell.Management\Test-Path -LiteralPath $statePath) {
             $existingHealthy = (
                 $existingHealth.data.auth_mode -eq "session" -and
                 $existingHealth.data.persistence.mode -eq "postgresql" -and
-                $existingHealth.data.persistence.database -eq "puiying_steven_demo" -and
+                $existingHealth.data.persistence.database -eq "steven_demo" -and
                 $existingHealth.data.persistence.inventory_store -eq "postgresql" -and
                 $existingHealth.data.ai_enabled -eq $requestedAiEnabled -and
                 $existingHealth.data.ai_structuring_provider -eq $requestedAiProvider -and
@@ -268,8 +268,8 @@ $env:AUTH_MODE = "session"
 $env:DEMO_SEED_ENABLED = "false"
 $env:PGHOST = "127.0.0.1"
 $env:PGPORT = "5432"
-$env:PGUSER = "puiying_steven_demo_app"
-$env:PGDATABASE = "puiying_steven_demo"
+$env:PGUSER = "steven_demo_app"
+$env:PGDATABASE = "steven_demo"
 $env:DATABASE_URL = "postgresql+psycopg://$($env:PGUSER)@$($env:PGHOST):$($env:PGPORT)/$($env:PGDATABASE)"
 $env:FILE_STORAGE_ROOT = $fileRoot
 $env:ALLOWED_ORIGINS = $publicOrigin
@@ -357,7 +357,7 @@ try {
     if (
         $health.data.auth_mode -ne "session" -or
         $health.data.persistence.mode -ne "postgresql" -or
-        $health.data.persistence.database -ne "puiying_steven_demo" -or
+        $health.data.persistence.database -ne "steven_demo" -or
         $health.data.persistence.inventory_store -ne "postgresql" -or
         $health.data.demo_seed_enabled -ne $false -or
         $health.data.ai_enabled -ne $requestedAiEnabled -or

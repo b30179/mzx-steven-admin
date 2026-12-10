@@ -1,7 +1,7 @@
 # Steven Demo D1 PostgreSQL 验收报告 v1
 
 - 日期：2026-07-17
-- 数据库：`puiying_steven_demo`
+- 数据库：`steven_demo`
 - PostgreSQL：本机原生 PostgreSQL 18，服务 `postgresql-x64-18`
 - Alembic head：`20260717_0007`
 - 数据范围：仅脱敏 Demo 数据
@@ -12,8 +12,8 @@
 ## 1. 实际系统动作
 
 1. 启动 Windows 服务 `postgresql-x64-18`；验证结束时服务仍为 `Running / Manual`。
-2. 使用管理员维护连接创建固定 Demo 角色 `puiying_steven_demo_app`。
-3. 创建独立数据库 `puiying_steven_demo`，所有者为固定 Demo 角色。
+2. 使用管理员维护连接创建固定 Demo 角色 `steven_demo_app`。
+3. 创建独立数据库 `steven_demo`，所有者为固定 Demo 角色。
 4. Demo 角色设置为 `NOSUPERUSER / NOCREATEDB / NOCREATEROLE / NOREPLICATION / NOBYPASSRLS`，无角色继承关系。
 5. 执行真实 Alembic migration：`20260716_0001 → 0002 → 0003 → 0004 → 0005 → 0006 → 20260717_0007`。
 6. 执行首管理员 bootstrap；重复 bootstrap 被拒绝。验证续跑时仅对固定脱敏管理员执行受控密码轮换、撤销旧 Session 并记录审计，未输出密码。

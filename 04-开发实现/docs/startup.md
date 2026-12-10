@@ -32,7 +32,7 @@ cd D:\ZM\AI工坊\某中学\04-开发实现\apps\api
 $env:APP_ENV="development"
 $env:AUTH_MODE="session"
 $env:DEMO_SEED_ENABLED="true"
-$env:DATABASE_URL="postgresql+psycopg://<dev_user>:<dev_password>@127.0.0.1:5432/puiying_steven_dev"
+$env:DATABASE_URL="postgresql+psycopg://<dev_user>:<dev_password>@127.0.0.1:5432/steven_dev"
 ..\..\.venv\Scripts\python.exe -m alembic upgrade head
 ..\..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 9000
 ```
@@ -52,7 +52,7 @@ production build 与启动：
 
 ```powershell
 pnpm build:web
-pnpm --filter @puiying/web start
+pnpm --filter @steven/web start
 ```
 
 访问：

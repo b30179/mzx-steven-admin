@@ -8,7 +8,7 @@
 
 - `/dashboard/steven`：Steven 专属 Dashboard；数据经 `lib/steven-dashboard-adapter.ts` 调用后端 mock repository，页面不内嵌业务 fixture。
 - 页面具备 ready/error/loading/empty 状态，并按 Open Design artifact 落地 drawer/toast/confirm 交互。
-- Open Design 项目 `puiying-steven-dashboard-phase1` 的成功 run `0aa4823c-8ec2-42dd-89ef-cbe90a3a4508` 已生成 Dashboard 原型与组件说明；Next.js 落地对应关系记录于 `docs/open-design/open-design-integration.md`。首次失败 run `009fa635-7512-4ed4-a320-2a6533f8c8e7` 仅保留为历史排障记录，不代表当前状态。平台 accounts/files/tasks/approvals/notifications/audit 通过 `modules/platform/boundaries.py` 的 Protocol 接口边界预留。
+- Open Design 项目 `steven-dashboard-phase1` 的成功 run `0aa4823c-8ec2-42dd-89ef-cbe90a3a4508` 已生成 Dashboard 原型与组件说明；Next.js 落地对应关系记录于 `docs/open-design/open-design-integration.md`。首次失败 run `009fa635-7512-4ed4-a320-2a6533f8c8e7` 仅保留为历史排障记录，不代表当前状态。平台 accounts/files/tasks/approvals/notifications/audit 通过 `modules/platform/boundaries.py` 的 Protocol 接口边界预留。
 
 ## 数据与 migration
 

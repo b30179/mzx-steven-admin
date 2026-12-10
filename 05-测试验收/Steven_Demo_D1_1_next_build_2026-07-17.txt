@@ -1,9 +1,9 @@
 
-> puiying-steven-phase1@ build:web D:\ZM\AI工坊\某中学\04-开发实现
-> pnpm --filter @puiying/web build
+> steven-phase1@ build:web D:\ZM\AI工坊\某中学\04-开发实现
+> pnpm --filter @steven/web build
 
 
-> @puiying/web@0.1.0 build D:\ZM\AI工坊\某中学\04-开发实现\apps\web
+> @steven/web@0.1.0 build D:\ZM\AI工坊\某中学\04-开发实现\apps\web
 > next build
 
 ▲ Next.js 16.2.10 (Turbopack)

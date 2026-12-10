@@ -45,7 +45,7 @@ cd ..\web
 ## Open Design
 
 - Brief：`../04-开发实现/docs/open-design-steven-dashboard-brief.md`。
-- 成功 run：`0aa4823c-8ec2-42dd-89ef-cbe90a3a4508`，项目 `puiying-steven-dashboard-phase1`。
+- 成功 run：`0aa4823c-8ec2-42dd-89ef-cbe90a3a4508`，项目 `steven-dashboard-phase1`。
 - 原始 artifact：`../04-开发实现/docs/open-design/steven-dashboard-prototype.html` 与 `steven-dashboard-components.md`。
 - Next.js 落地对应关系：`../04-开发实现/docs/open-design/open-design-integration.md`。
 - 首次失败 run 的 API key 401 已保留为历史排障证据：`open-design-run-009fa635-7512-4ed4-a320-2a6533f8c8e7.md`。

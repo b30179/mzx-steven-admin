@@ -1,6 +1,6 @@
 # Open Design → Next.js 落地对应关系
 
-Open Design 成功 run：`0aa4823c-8ec2-42dd-89ef-cbe90a3a4508`；项目：`puiying-steven-dashboard-phase1`。
+Open Design 成功 run：`0aa4823c-8ec2-42dd-89ef-cbe90a3a4508`；项目：`steven-dashboard-phase1`。
 
 | Open Design 产物 | Next.js 落地 |
 | --- | --- |

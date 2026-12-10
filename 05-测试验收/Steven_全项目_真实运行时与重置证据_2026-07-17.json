@@ -28,7 +28,7 @@
     "health": {
       "auth_mode": "session",
       "persistence_mode": "postgresql",
-      "database": "puiying_steven_demo",
+      "database": "steven_demo",
       "session_store": "postgresql",
       "audit_store": "postgresql",
       "quote_store": "postgresql",
@@ -63,7 +63,7 @@
   "reset": {
     "latest_command_mode": "explicit_dry-run",
     "plan_hash": "f30aaa916908c1e7e89ca28328950642242528e686a5d7edef0fb3c0189d4af8",
-    "database": "puiying_steven_demo",
+    "database": "steven_demo",
     "revision": "20260717_0009",
     "file_count": 9,
     "file_counts_by_module": {

@@ -9,10 +9,10 @@
 
 ## 1. 唯一配置改动
 
-在经运行中 PostgreSQL 18 实例查询确认的实际认证文件中，新增仅针对固定 Demo 角色 `puiying_steven_demo_app` 的四条 localhost 规则：
+在经运行中 PostgreSQL 18 实例查询确认的实际认证文件中，新增仅针对固定 Demo 角色 `steven_demo_app` 的四条 localhost 规则：
 
-1. 允许该角色从 IPv4 localhost 连接目标 Demo 库 `puiying_steven_demo`。
-2. 允许该角色从 IPv6 localhost 连接目标 Demo 库 `puiying_steven_demo`。
+1. 允许该角色从 IPv4 localhost 连接目标 Demo 库 `steven_demo`。
+2. 允许该角色从 IPv6 localhost 连接目标 Demo 库 `steven_demo`。
 3. 明确拒绝该角色从 IPv4 localhost 连接其他数据库。
 4. 明确拒绝该角色从 IPv6 localhost 连接其他数据库。
 

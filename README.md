@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://b30179.github.io/mzx-steven-admin/walkthrough/"><strong>看 1 分钟采购演示</strong></a> ·
+  <a href="https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0"><strong>下载 Windows 便携包</strong></a> ·
   <a href="https://b30179.github.io/mzx-steven-admin/#demo">在线体验采购比价</a> ·
   <a href="#三分钟演示">三分钟演示</a> ·
   <a href="#产品截图">产品截图</a> ·
@@ -182,11 +183,13 @@ flowchart TD
 
 **怎样证明交付结果有效？** 选一个完整案例，先展示正常流程，再展示一个失败分支，例如提交人尝试自审。最后打开测试或验收记录，说明在哪种环境、用什么样本验证了什么。
 
-**如果再做一轮，优先改进什么？** 给扫描新增、候选确认和下载补真实浏览器端到端测试。再增加不同版式的脱敏扫描样本，把文字识别、供应商分组和字段映射分别验收。
+**如果再做一轮，优先改进什么？** 增加不同版式的脱敏扫描样本，把文字识别、供应商分组和字段映射分别验收。当前 Windows 包已用真实浏览器复验三模块审批、采购扫描确认和历史文件下载。
 
 </details>
 
 ## 验收与源码
+
+Windows x64 便携包在独立 GitHub Actions runner 上，用 Edge 走完三个模块的审批、双版本导出和重启回查。下载包使用「某中学」脱敏资料，自带独立 PostgreSQL 和离线 OCR 模型。 [下载 Windows 便携包](https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0) · [环境、复现步骤与 SHA-256](docs/showcase/windows-portable-validation.md)
 
 想核对 OCR 怎么验、哪些字段必须由人确认，可以先看一页验收证据。 [OCR 与人工确认验收](docs/showcase/quote-ocr-evidence.md)
 
@@ -197,6 +200,6 @@ flowchart TD
 | OCR 上传校验、报价结构字段约束和文书规则提取 | [OCR / AI 测试](04-开发实现/apps/api/tests/test_d2_ocr_ai_pipeline.py) |
 | 采购导入并发、重复审批和导出版本唯一性 | [持久化与并发测试](04-开发实现/apps/api/tests/test_p0b_persistence_concurrency.py) |
 | 库存差异计算、人工补货确认和追加式 Excel 导出 | [库存业务测试](04-开发实现/apps/api/tests/test_s3_inventory.py) |
-| 三个业务模块的独立审批、PostgreSQL 持久化和应用重启恢复 | [项目验收报告](05-测试验收/Steven_全项目整体验收报告_v1_2026-07-17.md) |
+| 历史全项目审批、PostgreSQL 持久化与恢复记录 | [项目验收报告](05-测试验收/Steven_全项目整体验收报告_v1_2026-07-17.md) |
 
 [业务模块源码](04-开发实现/apps/api/app/modules/steven/) · [技术与运行说明](04-开发实现/README.md) · [许可证](LICENSE)

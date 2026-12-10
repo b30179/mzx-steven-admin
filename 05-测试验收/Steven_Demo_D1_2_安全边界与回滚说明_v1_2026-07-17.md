@@ -14,7 +14,7 @@ Browser HTTPS
   → Caddy 127.0.0.1:15443
   → Next.js 127.0.0.1:4300
   → FastAPI 127.0.0.1:9000
-  → puiying_steven_demo
+  → steven_demo
 ```
 
 要求：
@@ -30,8 +30,8 @@ Browser HTTPS
 必须保持：
 
 - `AUTH_MODE=session`；
-- `__Host-puiying_session`：`Secure`、`HttpOnly`、`SameSite=Lax`、`Path=/`；
-- `__Host-puiying_csrf`：`Secure`、`SameSite=Lax`、`Path=/`；
+- `__Host-steven_session`：`Secure`、`HttpOnly`、`SameSite=Lax`、`Path=/`；
+- `__Host-steven_csrf`：`Secure`、`SameSite=Lax`、`Path=/`；
 - CSRF 双重提交；
 - 严格 Origin / Referer 校验；
 - permission-based RBAC；
@@ -51,7 +51,7 @@ Browser HTTPS
 
 ## 4. 数据与服务边界
 
-- 仅使用 `puiying_steven_demo` 和脱敏 Demo 数据。
+- 仅使用 `steven_demo` 和脱敏 Demo 数据。
 - 不使用真实校务、供应商、学生、个人或银行资料。
 - 不调用 Azure、DeepSeek、Redis 或公网 API。
 - 不连接 NAS、MinIO 或其他外部存储。
@@ -109,7 +109,7 @@ D:\ZM\AI工坊\某中学\04-开发实现\停止Steven本地Demo.cmd
 
 不得：
 
-- 删除 `puiying_steven_demo`；
+- 删除 `steven_demo`；
 - 删除或重建数据库账号；
 - 修改 `pg_hba.conf`、数据库 ACL 或 migration；
 - 删除历史报价、审计、Session、候选或导出版本；

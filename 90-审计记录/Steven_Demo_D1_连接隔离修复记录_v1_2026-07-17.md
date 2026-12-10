@@ -24,13 +24,13 @@
 
 备份创建后执行了字节级比对，确认与修改前原文件一致。
 
-唯一配置改动为新增仅匹配固定 Demo 角色 `puiying_steven_demo_app` 的 localhost 规则：
+唯一配置改动为新增仅匹配固定 Demo 角色 `steven_demo_app` 的 localhost 规则：
 
 ```text
-host  puiying_steven_demo  puiying_steven_demo_app  127.0.0.1/32  scram-sha-256
-host  puiying_steven_demo  puiying_steven_demo_app  ::1/128       scram-sha-256
-host  all                  puiying_steven_demo_app  127.0.0.1/32  reject
-host  all                  puiying_steven_demo_app  ::1/128       reject
+host  steven_demo  steven_demo_app  127.0.0.1/32  scram-sha-256
+host  steven_demo  steven_demo_app  ::1/128       scram-sha-256
+host  all                  steven_demo_app  127.0.0.1/32  reject
+host  all                  steven_demo_app  ::1/128       reject
 ```
 
 allow 位于 deny 前，并且四条规则均位于原有通用 localhost 规则前。未变更任何其他用户、数据库 ACL、schema、业务数据、migration、其他既有 hba 规则或服务配置。

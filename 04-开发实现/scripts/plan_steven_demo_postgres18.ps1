@@ -5,8 +5,8 @@ $plan = [ordered]@{
     execution_allowed = $false
     generated_on = "2026-07-17"
     service = "postgresql-x64-18"
-    proposed_database = "puiying_steven_demo"
-    proposed_role = "puiying_steven_demo_app"
+    proposed_database = "steven_demo"
+    proposed_role = "steven_demo_app"
     boundaries = @(
         "This script does not start or stop PostgreSQL services.",
         "This script does not create roles or databases.",
@@ -15,7 +15,7 @@ $plan = [ordered]@{
     )
     approved_stage_sequence = @(
         "Verify the native PostgreSQL 18 service and approved maintenance window.",
-        "Create a dedicated least-privilege login role and puiying_steven_demo database.",
+        "Create a dedicated least-privilege login role and steven_demo database.",
         "Set APP_ENV=development, AUTH_MODE=session, DEMO_PROFILE_ENABLED=true, and environment-specific storage root.",
         "Run alembic upgrade head and verify alembic current is 20260717_0007.",
         "Run the controlled first-admin bootstrap without echoing the password.",

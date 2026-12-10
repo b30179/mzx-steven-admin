@@ -222,8 +222,8 @@ API 位于既有 `/api/v1/steven/*` 范围：
 目标环境建议：
 
 - Windows 服务：`postgresql-x64-18`
-- 独立数据库：`puiying_steven_demo`
-- 最低权限账号：`puiying_steven_demo_app`
+- 独立数据库：`steven_demo`
+- 最低权限账号：`steven_demo_app`
 
 计划文件：
 

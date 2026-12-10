@@ -280,7 +280,7 @@ def test_controlled_environments_do_not_fall_back_to_memory_s2(tmp_path, app_env
         app_env=app_env,
         auth_mode="session",
         demo_seed_enabled=False,
-        database_url="postgresql+psycopg://placeholder.invalid/puiying_steven_controlled",
+        database_url="postgresql+psycopg://placeholder.invalid/steven_controlled",
         file_storage_root=str(tmp_path / app_env),
         allowed_origins=("https://steven.example.invalid",),
         rate_limit_mode="gateway",

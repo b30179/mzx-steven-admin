@@ -33,8 +33,8 @@ def main() -> int:
         raise RuntimeError("D1.1 requires APP_ENV=development and AUTH_MODE=session")
     if settings.demo_seed_enabled:
         raise RuntimeError("D1.1 forbids demo seed during runtime verification")
-    if database_name != "puiying_steven_demo":
-        raise RuntimeError("D1.1 may only connect to puiying_steven_demo")
+    if database_name != "steven_demo":
+        raise RuntimeError("D1.1 may only connect to steven_demo")
 
     application = create_app(settings)
     if not isinstance(application.state.auth_repository, PostgresAuthRepository):

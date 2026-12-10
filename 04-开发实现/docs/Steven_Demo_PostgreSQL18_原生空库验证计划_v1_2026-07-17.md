@@ -4,8 +4,8 @@
 
 - 本文件是 plan-only 合同，不代表已启动、连接或验证 PostgreSQL。
 - 目标服务名：`postgresql-x64-18`。
-- 建议独立数据库：`puiying_steven_demo`。
-- 建议独立最低权限应用账号：`puiying_steven_demo_app`。
+- 建议独立数据库：`steven_demo`。
+- 建议独立最低权限应用账号：`steven_demo_app`。
 - 本阶段不创建数据库或账号，不启动服务，不读取真实密码，不连接真实实例。
 
 ## 获批后的执行顺序

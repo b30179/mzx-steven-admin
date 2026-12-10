@@ -13,7 +13,7 @@ def test_development_session_runtime_uses_postgres_without_exposing_connection_s
         app_env="development",
         auth_mode="session",
         demo_seed_enabled=False,
-        database_url="postgresql+psycopg://demo-user:do-not-expose@127.0.0.1:5432/puiying_steven_demo",
+        database_url="postgresql+psycopg://demo-user:do-not-expose@127.0.0.1:5432/steven_demo",
         file_storage_root=str(tmp_path),
         allowed_origins=("http://127.0.0.1:3000",),
     )
@@ -31,7 +31,7 @@ def test_development_session_runtime_uses_postgres_without_exposing_connection_s
     assert payload["auth_mode"] == "session"
     assert payload["persistence"] == {
         "mode": "postgresql",
-        "database": "puiying_steven_demo",
+        "database": "steven_demo",
         "session_store": "postgresql",
             "audit_store": "postgresql",
             "quote_store": "postgresql",

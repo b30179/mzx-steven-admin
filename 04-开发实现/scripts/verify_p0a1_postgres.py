@@ -56,8 +56,8 @@ def prepare_empty_database(admin_url: str, database_url: str) -> None:
         raise RuntimeError("PostgreSQL driver is unavailable; use the approved project environment with requirements.txt installed") from error
     target = make_url(database_url)
     database_name = target.database or ""
-    if not re.fullmatch(r"puiying_steven_p0a1_smoke[_a-zA-Z0-9-]*", database_name):
-        raise RuntimeError("Target database name must start with puiying_steven_p0a1_smoke")
+    if not re.fullmatch(r"steven_p0a1_smoke[_a-zA-Z0-9-]*", database_name):
+        raise RuntimeError("Target database name must start with steven_p0a1_smoke")
     admin = make_url(admin_url)
     if admin.database == database_name:
         raise RuntimeError("Administrator connection must target a different maintenance database")

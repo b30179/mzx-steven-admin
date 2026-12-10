@@ -151,7 +151,7 @@ Next.js production build 已生成：
 - 无真实 Key 写入项目。
 - PostgreSQL 脚本为 `plan-only`，固定 `execution_allowed=false`。
 - 本轮未启动 `postgresql-x64-18`。
-- 本轮未创建 `puiying_steven_demo` 或数据库账号。
+- 本轮未创建 `steven_demo` 或数据库账号。
 - 本轮未连接任何 PostgreSQL、Azure、DeepSeek、NAS、MinIO、Redis 或外部服务。
 
 ## 10. 已知限制与验收结论

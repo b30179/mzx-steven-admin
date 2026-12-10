@@ -7,15 +7,15 @@
       "steven": "b4688feb-3685-4534-96fe-cb1942d02a4d"
     },
     "binding": {
-      "database": "puiying_steven_demo",
+      "database": "steven_demo",
       "file_root": "D:\\ZM\\AI工坊\\某中学\\04-开发实现\\data\\steven-demo-d1",
       "host": "127.0.0.1",
       "port": 5432,
       "postgres_major": 18,
       "revision": "20260717_0009",
-      "user": "puiying_steven_demo_app"
+      "user": "steven_demo_app"
     },
-    "database": "puiying_steven_demo",
+    "database": "steven_demo",
     "files": [
       {
         "actual_sha256": "885194f04fb86952f2928da72a19547219b8f67cc70dee6928427f62f8c09431",

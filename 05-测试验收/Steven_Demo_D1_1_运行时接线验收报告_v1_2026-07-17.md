@@ -23,8 +23,8 @@
 前置条件：
 
 - 既有服务 `postgresql-x64-18` 已运行；
-- 既有数据库为 `puiying_steven_demo`；
-- 既有最低权限账号为 `puiying_steven_demo_app`；
+- 既有数据库为 `steven_demo`；
+- 既有最低权限账号为 `steven_demo_app`；
 - 本机受控 `pgpass.conf` 已存在目标账号条目。
 
 启动方式：
@@ -59,8 +59,8 @@ D:\ZM\AI工坊\某中学\04-开发实现\启动Steven本地Demo.cmd
 
 - Python：`D:\ZM\AI工坊\某中学\04-开发实现\.venv\Scripts\python.exe`
 - Driver：`psycopg 3.3.4`、`psycopg-binary 3.3.4`
-- 实际数据库：`puiying_steven_demo`
-- 实际角色：`puiying_steven_demo_app`
+- 实际数据库：`steven_demo`
+- 实际角色：`steven_demo_app`
 - Alembic revision：`20260717_0007`
 - `APP_ENV=development`
 - `AUTH_MODE=session`
@@ -74,7 +74,7 @@ D:\ZM\AI工坊\某中学\04-开发实现\启动Steven本地Demo.cmd
 ```text
 auth_mode = session
 persistence.mode = postgresql
-persistence.database = puiying_steven_demo
+persistence.database = steven_demo
 persistence.session_store = postgresql
 persistence.audit_store = postgresql
 persistence.quote_store = postgresql

@@ -19,7 +19,7 @@ if (-not (Test-Path -LiteralPath $resetScript)) {
 if (-not (Test-Path -LiteralPath $pgpass)) {
     throw "Approved PostgreSQL pgpass file is missing."
 }
-if (-not (Select-String -LiteralPath $pgpass -Pattern '^127\.0\.0\.1:5432:puiying_steven_demo:puiying_steven_demo_app:' -Quiet)) {
+if (-not (Select-String -LiteralPath $pgpass -Pattern '^127\.0\.0\.1:5432:steven_demo:steven_demo_app:' -Quiet)) {
     throw "Approved Demo database credential entry is missing from pgpass.conf."
 }
 
@@ -68,8 +68,8 @@ $env:OCR_ENABLED = "false"
 $env:AI_STRUCTURING_ENABLED = "false"
 $env:PGHOST = "127.0.0.1"
 $env:PGPORT = "5432"
-$env:PGUSER = "puiying_steven_demo_app"
-$env:PGDATABASE = "puiying_steven_demo"
+$env:PGUSER = "steven_demo_app"
+$env:PGDATABASE = "steven_demo"
 $env:FILE_STORAGE_ROOT = $fileRoot
 
 if (-not $ResetArguments -or $ResetArguments.Count -eq 0) {

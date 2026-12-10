@@ -24,11 +24,11 @@ def load_module():
 def sample_plan():
     expected_revision = load_module().EXPECTED_REVISION
     return {
-        "database": "puiying_steven_demo",
+        "database": "steven_demo",
         "revision": expected_revision,
         "binding": {
-            "database": "puiying_steven_demo",
-            "user": "puiying_steven_demo_app",
+            "database": "steven_demo",
+            "user": "steven_demo_app",
             "host": "127.0.0.1",
             "port": 5432,
             "postgres_major": 18,
@@ -207,7 +207,7 @@ def test_runtime_environment_rejects_non_demo_database(monkeypatch):
     monkeypatch.setenv("AI_STRUCTURING_ENABLED", "false")
     with pytest.raises(module.ResetBlocked, match="other than"):
         module.validate_runtime_environment(
-            "postgresql+psycopg://puiying_steven_demo_app@127.0.0.1:5432/not_the_demo"
+            "postgresql+psycopg://steven_demo_app@127.0.0.1:5432/not_the_demo"
         )
 
 
@@ -219,7 +219,7 @@ def test_runtime_environment_rejects_live_ai_or_ocr(monkeypatch):
     monkeypatch.setenv("AI_STRUCTURING_ENABLED", "false")
     with pytest.raises(module.ResetBlocked, match="OCR"):
         module.validate_runtime_environment(
-            "postgresql+psycopg://puiying_steven_demo_app@127.0.0.1:5432/puiying_steven_demo"
+            "postgresql+psycopg://steven_demo_app@127.0.0.1:5432/steven_demo"
         )
 
 
@@ -227,15 +227,15 @@ def test_runtime_environment_rejects_live_ai_or_ocr(monkeypatch):
     ("database_url", "message"),
     [
         (
-            "postgresql+psycopg://other_role@127.0.0.1:5432/puiying_steven_demo",
+            "postgresql+psycopg://other_role@127.0.0.1:5432/steven_demo",
             "database role",
         ),
         (
-            "postgresql+psycopg://puiying_steven_demo_app@localhost:5432/puiying_steven_demo",
+            "postgresql+psycopg://steven_demo_app@localhost:5432/steven_demo",
             "host",
         ),
         (
-            "postgresql+psycopg://puiying_steven_demo_app@127.0.0.1:55432/puiying_steven_demo",
+            "postgresql+psycopg://steven_demo_app@127.0.0.1:55432/steven_demo",
             "port",
         ),
     ],
@@ -256,7 +256,7 @@ def test_runtime_environment_rejects_non_development(monkeypatch):
     monkeypatch.setenv("APP_ENV", "staging")
     with pytest.raises(module.ResetBlocked, match="APP_ENV=development"):
         module.validate_runtime_environment(
-            "postgresql+psycopg://puiying_steven_demo_app@127.0.0.1:5432/puiying_steven_demo"
+            "postgresql+psycopg://steven_demo_app@127.0.0.1:5432/steven_demo"
         )
 
 
@@ -274,11 +274,11 @@ def test_database_url_is_built_from_pg_components_without_password(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setenv("PGHOST", "127.0.0.1")
     monkeypatch.setenv("PGPORT", "5432")
-    monkeypatch.setenv("PGUSER", "puiying_steven_demo_app")
-    monkeypatch.setenv("PGDATABASE", "puiying_steven_demo")
+    monkeypatch.setenv("PGUSER", "steven_demo_app")
+    monkeypatch.setenv("PGDATABASE", "steven_demo")
     assert (
         module.database_url_from_environment()
-        == "postgresql+psycopg://puiying_steven_demo_app@127.0.0.1:5432/puiying_steven_demo"
+        == "postgresql+psycopg://steven_demo_app@127.0.0.1:5432/steven_demo"
     )
 
 

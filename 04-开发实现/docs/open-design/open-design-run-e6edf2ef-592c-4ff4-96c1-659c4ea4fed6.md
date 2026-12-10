@@ -1,6 +1,6 @@
 # Open Design S2 成功产物与 Next.js 落地对应关系
 
-- Open Design 项目：`puiying-steven-s2-phase2`
+- Open Design 项目：`steven-s2-phase2`
 - 成功 Run：`e6edf2ef-592c-4ff4-96c1-659c4ea4fed6`
 - 状态：`succeeded`
 - 任务：为 Steven S2 采购比价生成列表、3×5 报价矩阵、供应商费用卡、导入预检、异常/附件/审计/版本抽屉、人工推荐及导出确认交互。

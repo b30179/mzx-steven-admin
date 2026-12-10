@@ -53,8 +53,8 @@ tzdata==2026.3
 
 ### 3.1 PostgreSQL
 
-- 仅连接既有 `puiying_steven_demo`。
-- 仅使用既有 `puiying_steven_demo_app`。
+- 仅连接既有 `steven_demo`。
+- 仅使用既有 `steven_demo_app`。
 - 服务 `postgresql-x64-18` 验证时为 Running / Manual。
 - 未创建或删除数据库、账号、schema、migration、业务数据。
 - 未修改 `pg_hba.conf`、`postgresql.conf`、ACL 或服务启动方式。
@@ -82,7 +82,7 @@ FastAPI 与 Next.js 均启动成功：
 API /health = HTTP 200
 Web /login = HTTP 200
 auth_mode = session
-database = puiying_steven_demo
+database = steven_demo
 session/audit/quote store = postgresql
 ```
 

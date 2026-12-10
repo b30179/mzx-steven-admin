@@ -9,12 +9,12 @@
 
 1. FastAPI 已可使用 `AUTH_MODE=session` 连接真实 Demo PostgreSQL。
 2. Next.js 已可在 `http://127.0.0.1:4300` 启动并访问登录页。
-3. Session Cookie 为 `__Host-puiying_session`：
+3. Session Cookie 为 `__Host-steven_session`：
    - `Secure=true`
    - `HttpOnly=true`
    - `SameSite=Lax`
    - `Path=/`
-4. CSRF Cookie 为 `__Host-puiying_csrf`：
+4. CSRF Cookie 为 `__Host-steven_csrf`：
    - `Secure=true`
    - 前端可读，用于双重提交；
    - `SameSite=Lax`
@@ -32,7 +32,7 @@ Browser HTTPS
   → Next.js 127.0.0.1:4300
   → Next.js /api proxy
   → FastAPI 127.0.0.1:9000
-  → puiying_steven_demo
+  → steven_demo
 ```
 
 这样浏览器只接触同一个 HTTPS origin；Session Token 仍只存在 HttpOnly Cookie，不进入前端脚本、URL或日志。

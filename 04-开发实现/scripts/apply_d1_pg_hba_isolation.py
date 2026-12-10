@@ -6,8 +6,8 @@ import shutil
 import sys
 
 HBA_PATH = Path(r"D:\ZM\PostgreSQL\18\data\pg_hba.conf")
-ROLE = "puiying_steven_demo_app"
-DATABASE = "puiying_steven_demo"
+ROLE = "steven_demo_app"
+DATABASE = "steven_demo"
 MARKER_BEGIN = "# BEGIN Steven Demo D1 role-only localhost isolation (2026-07-17)"
 MARKER_END = "# END Steven Demo D1 role-only localhost isolation"
 ANCHOR = "# IPv4 local connections:\n"

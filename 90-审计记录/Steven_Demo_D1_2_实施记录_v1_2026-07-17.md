@@ -78,8 +78,8 @@ D:\ZM\AI工坊\某中学\04-开发实现\scripts\stop_steven_demo.ps1
 
 - HTTPS 无证书警告；
 - 登录成功；
-- `__Host-puiying_session` 的 `Secure`、`HttpOnly`、`SameSite=Lax`、`Path=/` 正常；
-- `__Host-puiying_csrf` 的 `Secure`、`SameSite=Lax`、`Path=/` 正常；
+- `__Host-steven_session` 的 `Secure`、`HttpOnly`、`SameSite=Lax`、`Path=/` 正常；
+- `__Host-steven_csrf` 的 `Secure`、`SameSite=Lax`、`Path=/` 正常；
 - 刷新后 Session 保持；
 - Dashboard 与 S2 页面正常；
 - 登出后旧会话无法访问。
