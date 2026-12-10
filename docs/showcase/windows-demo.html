@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steven Windows 验收实录</title>
+  <style>
+    :root { color-scheme: light; --base: #f3f6f3; --paper: #fff; --ink: #162d31; --muted: #4d6265; --accent: #145f54; --line: #d8e4df; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.65 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; background: var(--base); color: var(--ink); }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: 2px; }
+    main { max-width: 1136px; margin: auto; padding: 3.6rem 1.25rem 4rem; }
+    header { max-width: 740px; }
+    .brand { color: var(--accent); font-size: .9rem; letter-spacing: .07em; font-weight: 750; }
+    h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.35rem); line-height: 1.12; margin: .3rem 0 .8rem; }
+    h2 { margin: 0; font-size: 1.3rem; }
+    p { margin: .45rem 0 0; }
+    header p { color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; column-gap: 1.1rem; row-gap: .4rem; margin-top: .9rem; }
+    .player { margin-top: 1.75rem; background: #132423; border-radius: 1rem; padding: .65rem; box-shadow: 0 10px 38px #173b3420; }
+    video { display: block; width: 100%; aspect-ratio: 1680 / 1096; object-fit: contain; background: #102321; border-radius: .65rem; }
+    .chapters { display: flex; flex-wrap: wrap; gap: .45rem; margin: .65rem 0 0; }
+    button { cursor: pointer; font-family: inherit; font-size: .9rem; font-weight: 650; border: 1px solid #59766d; color: #eef9f2; background: #223b36; border-radius: .55rem; padding: .45rem .78rem; }
+    button:hover { background: #335349; }
+    .modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-top: 1.5rem; }
+    article { padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: .8rem; }
+    article p { color: var(--muted); }
+    article img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .5rem; margin-top: .7rem; }
+    article .links { font-size: .88rem; }
+    footer { margin-top: 1.4rem; font-size: .9rem; color: var(--muted); }
+    @media (max-width: 720px) { main { padding-top: 2rem; } .modules { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">Steven · Windows v1.1.0</div>
+      <h1>三个模块的浏览器验收</h1>
+      <p>在全新的 GitHub Windows runner 启动正式发布的便携包，使用「某中学」脱敏资料。录屏展示重启后从 Edge 打开的业务记录和历史导出。</p>
+      <nav class="links" aria-label="项目资料">
+        <a href="https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0">下载便携包</a>
+        <a href="https://github.com/b30179/mzx-steven-admin/actions/runs/48591792499">采集记录</a>
+        <a href="https://github.com/b30179/mzx-steven-admin/blob/main/docs/showcase/interview-script.md">面试讲稿</a>
+      </nav>
+    </header>
+    <section class="player" aria-label="Windows 验收录屏">
+      <video controls playsinline preload="metadata" poster="tender-detail.png" aria-label="Steven 三模块验收录屏">
+        <source src="windows-acceptance.mp4" type="video/mp4">
+        <a href="windows-acceptance.mp4">下载录屏</a>
+      </video>
+      <nav class="chapters" aria-label="录屏章节">
+        <button type="button" data-time="0.0">标书</button>
+        <button type="button" data-time="14.56">采购比价</button>
+        <button type="button" data-time="24.96">库存盘点</button>
+      </nav>
+    </section>
+    <section class="modules" aria-label="模块截图">
+      <article>
+        <h2>标书与文书</h2>
+        <p>核对模板预览与审批状态，回查正式 Word 的两个文件版本。</p>
+        <a href="tender-detail.png"><img src="tender-detail.png" width="1680" height="1000" alt="标书详情和模板预览"></a>
+        <div class="links"><a href="tender-versions.png">Word 版本截图</a></div>
+      </article>
+      <article>
+        <h2>采购比价</h2>
+        <p>看三家供应商的报价矩阵、人工推荐和审批后的 Excel 版本。</p>
+        <a href="quote-detail.png"><img src="quote-detail.png" width="1680" height="1000" alt="三家供应商与五个品项的报价矩阵"></a>
+        <div class="links"><a href="quote-scan-review.png">扫描复核截图</a><a href="quote-versions.png">Excel 版本截图</a></div>
+      </article>
+      <article>
+        <h2>库存盘点</h2>
+        <p>账面 15，实盘 7，差异 −8。人工确认补货量为 19。</p>
+        <a href="inventory-detail.png"><img src="inventory-detail.png" width="1680" height="1000" alt="库存盘点差异和人工确认的补货量"></a>
+        <div class="links"><a href="inventory-versions.png">Excel 版本截图</a></div>
+      </article>
+    </section>
+    <footer>
+      <a href="windows-acceptance.mp4" download>下载 MP4</a> ·
+      <a href="https://github.com/b30179/mzx-steven-admin/blob/main/docs/showcase/windows-portable-validation.md">环境、校验哈希与复现步骤</a>
+    </footer>
+  </main>
+  <script>
+    const video = document.querySelector('video');
+    for (const button of document.querySelectorAll('[data-time]')) {
+      button.addEventListener('click', () => {
+        video.currentTime = Number(button.dataset.time);
+        video.play().catch(() => video.focus());
+      });
+    }
+  </script>
+</body>
+</html>

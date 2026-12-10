@@ -1,4 +1,4 @@
-name: Publish Steven procurement demo
+name: Publish Steven demos
 
 on:
   push:
@@ -6,6 +6,8 @@ on:
     paths:
       - '04-开发实现/docs/open-design/steven-s2-quote-prototype.html'
       - 'docs/showcase/quote-walkthrough.*'
+      - 'docs/showcase/windows-demo.html'
+      - 'docs/showcase/windows-media/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -29,10 +31,12 @@ jobs:
           persist-credentials: false
       - name: Stage the redacted prototype and walkthrough
         run: |
-          mkdir -p site/walkthrough
+          mkdir -p site/walkthrough site/windows-demo
           cp '04-开发实现/docs/open-design/steven-s2-quote-prototype.html' site/index.html
           cp docs/showcase/quote-walkthrough.html site/walkthrough/index.html
           cp docs/showcase/quote-walkthrough.jpg docs/showcase/quote-walkthrough.mp4 site/walkthrough/
+          cp docs/showcase/windows-demo.html site/windows-demo/index.html
+          cp docs/showcase/windows-media/*.png docs/showcase/windows-media/windows-acceptance.mp4 site/windows-demo/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

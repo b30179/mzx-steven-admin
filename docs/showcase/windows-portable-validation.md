@@ -22,6 +22,16 @@
 
 采购另验收了扫描复核。真实本机 PaddleOCR 生成待复核候选，正式报价为空。缺项和币种冲突均被拒绝，操作员从复核页确认后写入五条报价。再加入一份过期报价，确认完整比价被阻断。独立版本有各自的编号和下载文件名，相同的导出内容可以得到相同的文件哈希。 [验收脚本](../../04-开发实现/scripts/accept_windows_portable.py) · [六份报价的真实 OCR / DeepSeek 评测](quote-field-evaluation.md)
 
+## 浏览器实拍
+
+使用同一 SHA-256 的 v1.1.0 ZIP 在新 Windows runner 上复跑并采集。三段录屏和模块截图拍摄于应用重启之后，另一次同包复拍记录了采购人工确认前的表单。 [观看带章节的录屏](https://b30179.github.io/mzx-steven-admin/windows-demo/) · [三模块采集记录](https://github.com/b30179/mzx-steven-admin/actions/runs/48591792499) · [采购复核补拍记录](https://github.com/b30179/mzx-steven-admin/actions/runs/48592891933)
+
+| 模块 | 浏览器原图 |
+| --- | --- |
+| 标书 | [模板预览与审批状态](windows-media/tender-detail.png) · [Word 版本](windows-media/tender-versions.png) |
+| 采购 | [比价矩阵](windows-media/quote-detail.png) · [扫描待复核候选](windows-media/quote-scan-review.png) · [Excel 版本](windows-media/quote-versions.png) |
+| 库存 | [盘点差异与补货](windows-media/inventory-detail.png) · [Excel 版本](windows-media/inventory-versions.png) |
+
 ## 本机运行
 
 1. 下载 Windows x64 ZIP，在 PowerShell 执行 `Get-FileHash .\Steven-Portable-Windows-x64.zip -Algorithm SHA256`，与上表核对。

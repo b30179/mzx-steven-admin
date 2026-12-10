@@ -3,7 +3,8 @@
 <p align="center"><strong>从扫描资料到审批归档，统一处理标书、采购比价和库存盘点</strong></p>
 
 <p align="center">
-  <a href="https://b30179.github.io/mzx-steven-admin/walkthrough/"><strong>看 1 分钟采购演示</strong></a> ·
+  <a href="https://b30179.github.io/mzx-steven-admin/windows-demo/"><strong>看 Windows 三模块录屏</strong></a> ·
+  <a href="docs/showcase/interview-script.md">面试讲稿</a> ·
   <a href="https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0"><strong>下载 Windows 便携包</strong></a> ·
   <a href="https://b30179.github.io/mzx-steven-admin/#demo">在线体验采购比价</a> ·
   <a href="#三分钟演示">三分钟演示</a> ·
@@ -52,6 +53,28 @@
 3. **60 秒讲一个难点和验证结果。** 挑下文一个案例，讲清当时遇到了什么、采取了什么措施、用什么证据验证，再补一句自己负责的部分。
 
 在线版直接打开采购样例。先用「导入报价」看币种和有效期拦截，再用「人工推荐」选择有效供应商并填写理由，最后在「版本」中模拟追加 v4 并核对 v1–v3。页面使用固定脱敏样例，刷新后重置。 [在线体验采购比价](https://b30179.github.io/mzx-steven-admin/#demo) · [工作台原型源码](04-开发实现/docs/open-design/steven-dashboard-prototype.html)
+
+## Windows 验收实录
+
+在全新的 GitHub Windows runner 上，用正式发布的 v1.1.0 便携 ZIP 复跑验收。下方是 Edge 在应用重启后打开的脱敏业务记录。点击图片看原图，录屏可按模块跳转。 [播放三模块录屏](https://b30179.github.io/mzx-steven-admin/windows-demo/) · [七张原图与验收记录](docs/showcase/windows-portable-validation.md#浏览器实拍) · [90 秒面试讲稿](docs/showcase/interview-script.md)
+
+<table>
+  <tr>
+    <th scope="col">标书 · 模板预览与审批</th>
+    <th scope="col">采购 · 三家比价与人工推荐</th>
+    <th scope="col">库存 · 盘点差异与人工补货</th>
+  </tr>
+  <tr>
+    <td><a href="docs/showcase/windows-media/tender-detail.png"><img src="docs/showcase/windows-media/tender-detail.png" alt="Windows 标书模板预览与审批结果" width="280"></a></td>
+    <td><a href="docs/showcase/windows-media/quote-detail.png"><img src="docs/showcase/windows-media/quote-detail.png" alt="Windows 采购比价矩阵和人工推荐" width="280"></a></td>
+    <td><a href="docs/showcase/windows-media/inventory-detail.png"><img src="docs/showcase/windows-media/inventory-detail.png" alt="Windows 库存差异与人工确认的补货量" width="280"></a></td>
+  </tr>
+  <tr>
+    <td><a href="docs/showcase/windows-media/tender-versions.png">Word v1 / v2</a></td>
+    <td><a href="docs/showcase/windows-media/quote-scan-review.png">扫描复核</a> · <a href="docs/showcase/windows-media/quote-versions.png">Excel v1 / v2</a></td>
+    <td><a href="docs/showcase/windows-media/inventory-versions.png">Excel v1 / v2</a></td>
+  </tr>
+</table>
 
 ## 产品截图
 
