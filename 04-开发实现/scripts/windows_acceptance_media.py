@@ -16,9 +16,10 @@ MODULES = {
 def capture_scan_review(page, output):
     page.set_viewport_size(VIEWPORT)
     review_form = page.locator(".review-form-panel")
+    expect(review_form.get_by_role("heading")).to_be_visible()
     expect(review_form.locator(".supplier-items-table tbody tr")).to_have_count(5)
-    review_form.evaluate("(panel) => panel.scrollIntoView({block: 'start'})")
-    page.screenshot(path=output / "quote-scan-review.png", animations="disabled")
+    expect(review_form.get_by_role("button", name=re.compile(r"^(?:儲存並確認寫入|保存并确认写入)$"))).to_be_enabled()
+    review_form.screenshot(path=output / "quote-scan-review.png", animations="disabled")
 
 
 def capture_module(browser, session, route, url, output):
