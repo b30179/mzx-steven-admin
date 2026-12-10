@@ -49,11 +49,16 @@ def extract(archive_path, expected, root):
 def script(root, name, *extra, optional=False):
     command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                str(root / "scripts" / name), *extra]
-    result = subprocess.run(command, cwd=root, text=True, encoding="utf-8", errors="replace",
-                            capture_output=True, timeout=250)
+    output = root / "acceptance-command.log"
+    # The launcher spawns persistent services on Windows. A pipe inherited by one
+    # of them can keep communicate() waiting even after PowerShell has exited.
+    with output.open("wb") as log:
+        result = subprocess.run(command, cwd=root, stdin=subprocess.DEVNULL,
+                                stdout=log, stderr=subprocess.STDOUT, timeout=250)
+    stdout = output.read_bytes().decode("utf-8", errors="replace")
     if not optional and result.returncode:
-        raise RuntimeError(f"{name} failed:\n{result.stdout}\n{result.stderr}")
-    return result
+        raise RuntimeError(f"{name} failed:\n{stdout}")
+    return subprocess.CompletedProcess(command, result.returncode, stdout)
 
 
 def api(page, path, method="GET", payload=None, expected=None):
