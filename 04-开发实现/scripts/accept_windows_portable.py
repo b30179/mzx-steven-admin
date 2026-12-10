@@ -196,7 +196,7 @@ def verify_scan_review(operator, root):
         api(operator, prefix + "/items", "POST", {key: row[key] for key in
             ("item_code", "item", "specification", "qty", "unit")})
     operator.goto(f"{BASE}/dashboard/steven/{prefix}")
-    button(operator, r"掃描導入|扫描导入").click()
+    button(operator, r"^[掃扫]描[匯汇導导]入$").click()
     operator.locator('input[type="file"][accept^=".pdf"]').set_input_files(
         root / "samples/01_supplier_a_zh_scanned.pdf")
     button(operator, r"上傳並建立覆核候選|上传并创建复核候选").click()
@@ -285,7 +285,7 @@ def acceptance(browser, root):
         operator.reload()
         for _ in range(2):
             if route == "quotes":
-                click_action(operator, "版本化導出|版本化导出", api_path + "/export", modal=True)
+                click_action(operator, "^版本化[匯汇導导]出$", api_path + "/export", modal=True)
             else:
                 submit_or_export(operator, r"生成正式 (?:Word|Excel) 新版本", api_path + "/export")
         versions = api(operator, api_path + "/versions")
