@@ -190,7 +190,7 @@ flowchart TD
 
 想核对 OCR 怎么验、哪些字段必须由人确认，可以先看一页验收证据。 [OCR 与人工确认验收](docs/showcase/quote-ocr-evidence.md)
 
-这是使用脱敏数据完成的本机 Demo。公开仓库提供后端、设计原型与验收资料。完整工作台运行需要配套前端和本机环境。
+这是使用脱敏数据运行的本机 Demo。仓库提供三模块工作台和后端源码，在线版提供采购原型。采购评测记录了六份样例的 PaddleOCR 文本覆盖和 DeepSeek 字段匹配，含需要人工修正的品名示例。 [工作台源码](04-开发实现/apps/web/) · [报价字段实测](docs/showcase/quote-field-evaluation.md)
 
 | 已有验证 | 核对入口 |
 | --- | --- |
