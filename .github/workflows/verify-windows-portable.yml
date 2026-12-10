@@ -4,13 +4,18 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Draft release tag containing the reviewed candidate ZIP
+        description: Release tag containing the reviewed ZIP
         required: true
         type: string
       zip_sha256:
         description: SHA-256 of the reviewed ZIP
         required: true
         type: string
+
+      capture_media:
+        description: Record synthetic screenshots and browser video after verification
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,7 +38,10 @@ jobs:
           python-version: '3.11'
       - name: Install browser acceptance harness
         run: python -m pip install playwright==1.58.0
-      - name: Download the reviewed draft ZIP
+      - name: Install the Playwright video recorder
+        if: inputs.capture_media
+        run: python -m playwright install ffmpeg
+      - name: Download the reviewed ZIP
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
@@ -51,11 +59,20 @@ jobs:
           ZIP_SHA256: ${{ inputs.zip_sha256 }}
         run: |
           $asset = Join-Path $env:RUNNER_TEMP 'Steven-Portable-Windows-x64.zip'
-          python -B '04-开发实现/scripts/accept_windows_portable.py' --archive $asset --sha256 $env:ZIP_SHA256 --root (Join-Path $env:RUNNER_TEMP 'steven-receiver') --out (Join-Path $env:RUNNER_TEMP 'windows-receipt.json')
+          $media = @()
+          if ('${{ inputs.capture_media }}' -eq 'true') { $media = @('--media-dir', (Join-Path $env:RUNNER_TEMP 'steven-media')) }
+          python -B '04-开发实现/scripts/accept_windows_portable.py' @media --archive $asset --sha256 $env:ZIP_SHA256 --root (Join-Path $env:RUNNER_TEMP 'steven-receiver') --out (Join-Path $env:RUNNER_TEMP 'windows-receipt.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload the sanitized verification receipt
         uses: actions/upload-artifact@v4
         with:
           name: windows-acceptance-receipt
           path: ${{ runner.temp }}/windows-receipt.json
+          if-no-files-found: error
+      - name: Upload the synthetic Windows captures
+        if: inputs.capture_media
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-browser-media
+          path: ${{ runner.temp }}/steven-media/
           if-no-files-found: error

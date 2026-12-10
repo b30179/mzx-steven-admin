@@ -15,6 +15,7 @@ import zipfile
 from playwright.sync_api import expect, sync_playwright
 
 from portable_privacy import contains_private_text
+from windows_acceptance_media import capture_module, capture_scan_review
 
 BASE = "https://localhost:15443"
 DEMO_PASSWORD = "Steven-Local-Demo-26!"
@@ -189,7 +190,7 @@ def download(page, api_path, version, required):
     return sha256(data).hexdigest()
 
 
-def verify_scan_review(operator, root):
+def verify_scan_review(operator, root, media):
     expected = json.loads((root / "samples/fresh-supplier-1.json").read_text("utf-8"))["candidate"]
     quote = api(operator, "quotes", "POST", {"subject": "某中学扫描复核验收",
                 "currency": "HKD", "is_demo": True})
@@ -208,6 +209,8 @@ def verify_scan_review(operator, root):
     assert api(operator, candidate)["status"] == "needs_review"
     assert not api(operator, prefix)["offer_lines"]
     assert not api(operator, prefix)["suppliers"]
+    if media:
+        capture_scan_review(operator, media)
 
     expected["quote_date"] = str(TODAY)
     for field, invalid_value in (("currency", "USD"), ("items", expected["items"][:-1])):
@@ -243,7 +246,7 @@ def verify_scan_review(operator, root):
             "expired_comparison_blocked": True}
 
 
-def acceptance(browser, root):
+def acceptance(browser, root, media):
     operator = login(browser, "Steven")
     approver = login(browser, "approve")
     tender, quote, count, lowest = fixture_records(operator, root)
@@ -317,7 +320,7 @@ def acceptance(browser, root):
                          "audit_events": len(api(operator, api_path + "/audit-events"))}
         assert checks[route]["audit_events"] >= 4
         print(f"{route}: submit, return, resubmit, approve, export and audit passed", flush=True)
-    return checks, verify_scan_review(operator, root)
+    return checks, verify_scan_review(operator, root, media)
 
 
 def runner_ca_store(certificate, thumbprint, *, add):
@@ -351,7 +354,10 @@ def main():
     parser.add_argument("--sha256", required=True)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--media-dir", type=Path, help="Capture the synthetic browser evidence")
     args = parser.parse_args()
+    if args.media_dir:
+        args.media_dir.mkdir(parents=True, exist_ok=False)
     root = args.root.resolve()
     root.mkdir(parents=True, exist_ok=False)
     print("Verifying and extracting the reviewed ZIP", flush=True)
@@ -380,7 +386,7 @@ def main():
         print("Starting browser workflow checks", flush=True)
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="msedge")
-            checks, scan = acceptance(browser, root)
+            checks, scan = acceptance(browser, root, args.media_dir)
             browser.close()
             script(root, "Stop-StevenPortable.ps1")
             script(root, "Start-StevenPortable.ps1", "-NoBrowser")
@@ -395,6 +401,11 @@ def main():
                 assert len(api(operator, row["api"] + "/audit-events")) >= row["audit_events"]
                 row["restart"] = "verified"
                 del row["marker"]
+            if args.media_dir:
+                for route, row in checks.items():
+                    print(f"Capturing the verified {route} record", flush=True)
+                    capture_module(browser, operator.context.storage_state(), route,
+                                   f"{BASE}/dashboard/steven/{route}/{row['id']}", args.media_dir)
             browser.close()
         receipt = {"zip_sha256": args.sha256.lower(), "member_count": len(manifest["files"]),
                    "migration": manifest["alembic_head"], "image_os": os.getenv("ImageOS"),
