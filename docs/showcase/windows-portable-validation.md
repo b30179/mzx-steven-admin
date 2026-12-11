@@ -24,7 +24,7 @@
 
 ## 浏览器实拍
 
-使用同一 SHA-256 的 v1.1.0 ZIP 在新 Windows runner 上复跑并采集。三段录屏和模块截图拍摄于应用重启之后，另一次同包复拍记录了采购人工确认前的表单。 [观看带章节的录屏](https://b30179.github.io/mzx-steven-admin/windows-demo/) · [三模块采集记录](https://github.com/b30179/mzx-steven-admin/actions/runs/48591792499) · [采购复核补拍记录](https://github.com/b30179/mzx-steven-admin/actions/runs/48592891933)
+使用同一 SHA-256 的 v1.1.0 ZIP 在新 Windows runner 上复跑并采集。完整演示使用应用重启后的三段录屏，并加入普通话旁白与同步字幕。模块截图也拍摄于应用重启之后，另一次同包复拍记录了采购人工确认前的表单。 [观看带旁白和章节的完整演示](https://b30179.github.io/mzx-steven-admin/windows-demo/) · [三模块采集记录](https://github.com/b30179/mzx-steven-admin/actions/runs/48591792499) · [采购复核补拍记录](https://github.com/b30179/mzx-steven-admin/actions/runs/48592891933)
 
 | 模块 | 浏览器原图 |
 | --- | --- |

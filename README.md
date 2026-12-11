@@ -3,8 +3,7 @@
 <p align="center"><strong>从扫描资料到审批归档，统一处理标书、采购比价和库存盘点</strong></p>
 
 <p align="center">
-  <a href="https://b30179.github.io/mzx-steven-admin/windows-demo/"><strong>看 Windows 三模块录屏</strong></a> ·
-  <a href="docs/showcase/interview-script.md">面试讲稿</a> ·
+  <a href="https://b30179.github.io/mzx-steven-admin/windows-demo/"><strong>看 Windows 完整演示</strong></a> ·
   <a href="https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0"><strong>下载 Windows 便携包</strong></a> ·
   <a href="https://b30179.github.io/mzx-steven-admin/#demo">在线体验采购比价</a> ·
   <a href="#三分钟演示">三分钟演示</a> ·
@@ -56,7 +55,7 @@
 
 ## Windows 验收实录
 
-在全新的 GitHub Windows runner 上，用正式发布的 v1.1.0 便携 ZIP 复跑验收。下方是 Edge 在应用重启后打开的脱敏业务记录。点击图片看原图，录屏可按模块跳转。 [播放三模块录屏](https://b30179.github.io/mzx-steven-admin/windows-demo/) · [七张原图与验收记录](docs/showcase/windows-portable-validation.md#浏览器实拍) · [90 秒面试讲稿](docs/showcase/interview-script.md)
+在全新的 GitHub Windows runner 上，用正式发布的 v1.1.0 便携 ZIP 复跑验收。下方是 Edge 在应用重启后打开的脱敏业务记录。点击图片看原图。完整演示带普通话旁白和中文字幕，从三个模块讲到 Codex 的开发协作、遇到的困难和验收。 [播放完整演示](https://b30179.github.io/mzx-steven-admin/windows-demo/) · [七张原图与验收记录](docs/showcase/windows-portable-validation.md#浏览器实拍)
 
 <table>
   <tr>

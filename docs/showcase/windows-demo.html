@@ -19,10 +19,12 @@
     header p { color: var(--muted); }
     .links { display: flex; flex-wrap: wrap; column-gap: 1.1rem; row-gap: .4rem; margin-top: .9rem; }
     .player { margin-top: 1.75rem; background: #132423; border-radius: 1rem; padding: .65rem; box-shadow: 0 10px 38px #173b3420; }
-    video { display: block; width: 100%; aspect-ratio: 1680 / 1096; object-fit: contain; background: #102321; border-radius: .65rem; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #102321; border-radius: .65rem; }
     .chapters { display: flex; flex-wrap: wrap; gap: .45rem; margin: .65rem 0 0; }
     button { cursor: pointer; font-family: inherit; font-size: .9rem; font-weight: 650; border: 1px solid #59766d; color: #eef9f2; background: #223b36; border-radius: .55rem; padding: .45rem .78rem; }
+    .chapters span { color: #abd6ca; font-variant-numeric: tabular-nums; margin-right: .25rem; }
     button:hover { background: #335349; }
+    .media-note { color: var(--muted); font-size: .9rem; margin-top: .65rem; }
     .modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-top: 1.5rem; }
     article { padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: .8rem; }
     article p { color: var(--muted); }
@@ -36,25 +38,30 @@
   <main>
     <header>
       <div class="brand">Steven · Windows v1.1.0</div>
-      <h1>三个模块的浏览器验收</h1>
-      <p>在全新的 GitHub Windows runner 启动正式发布的便携包，使用「某中学」脱敏资料。录屏展示重启后从 Edge 打开的业务记录和历史导出。</p>
+      <h1>Steven 完整演示</h1>
+      <p>从「某中学」的三条行政流程讲起，演示标书、采购比价和库存盘点，再讲 Codex 怎样参与开发、遇到哪些困难、同一份 Windows ZIP 如何验收。</p>
       <nav class="links" aria-label="项目资料">
         <a href="https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0">下载便携包</a>
         <a href="https://github.com/b30179/mzx-steven-admin/actions/runs/48591792499">采集记录</a>
-        <a href="https://github.com/b30179/mzx-steven-admin/blob/main/docs/showcase/interview-script.md">面试讲稿</a>
+        <a href="https://github.com/b30179/mzx-steven-admin/blob/main/docs/showcase/quote-field-evaluation.md">报价字段评测</a>
       </nav>
     </header>
-    <section class="player" aria-label="Windows 验收录屏">
-      <video controls playsinline preload="metadata" poster="tender-detail.png" aria-label="Steven 三模块验收录屏">
-        <source src="windows-acceptance.mp4" type="video/mp4">
-        <a href="windows-acceptance.mp4">下载录屏</a>
+    <section class="player" aria-label="Windows 完整演示">
+      <video controls playsinline preload="metadata" poster="windows-demo-poster.png" aria-label="Steven 完整视频演示">
+        <source src="windows-acceptance.mp4?v=narrated" type="video/mp4">
+        <a href="windows-acceptance.mp4?v=narrated">下载录屏</a>
       </video>
       <nav class="chapters" aria-label="录屏章节">
-        <button type="button" data-time="0.0">标书</button>
-        <button type="button" data-time="14.56">采购比价</button>
-        <button type="button" data-time="24.96">库存盘点</button>
+        <button type="button" data-time="0.0"><span>00:00</span> 背景</button>
+        <button type="button" data-time="14.458"><span>00:14</span> 标书</button>
+        <button type="button" data-time="31.625"><span>00:31</span> 采购比价</button>
+        <button type="button" data-time="65.208"><span>01:05</span> 库存盘点</button>
+        <button type="button" data-time="82.417"><span>01:22</span> 怎么用 Codex</button>
+        <button type="button" data-time="108.167"><span>01:48</span> 遇到的困难</button>
+        <button type="button" data-time="143.125"><span>02:23</span> 怎么验收</button>
       </nav>
     </section>
+    <p class="media-note">2 分 57 秒 · 普通话合成旁白 · 同步中文字幕 · 界面取自 Windows 复验</p>
     <section class="modules" aria-label="模块截图">
       <article>
         <h2>标书与文书</h2>
@@ -76,7 +83,7 @@
       </article>
     </section>
     <footer>
-      <a href="windows-acceptance.mp4" download>下载 MP4</a> ·
+      <a href="windows-acceptance.mp4?v=narrated" download="Steven-Windows-演示.mp4">下载 MP4</a> ·
       <a href="https://github.com/b30179/mzx-steven-admin/blob/main/docs/showcase/windows-portable-validation.md">环境、校验哈希与复现步骤</a>
     </footer>
   </main>
