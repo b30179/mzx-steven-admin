@@ -84,15 +84,21 @@ function tenderRevisionForm(tender: TenderJob) {
 
 export function StevenTenderDetail({
   initialTender,
+  canExport,
   autoOpenScan = false,
   initialScanCandidate = null,
 }: {
   initialTender: TenderJob;
+  canExport: boolean | null;
   autoOpenScan?: boolean;
   initialScanCandidate?: TenderScanCandidate | null;
 }) {
   const { locale } = useLocale();
   const label = (traditional: string, simplified: string) => ui(locale, traditional, simplified);
+  const exportHandoff = label(
+    "已批准。請登出並切回有匯出權限的操作員，重新開啟此文書後生成正式 Word。",
+    "已批准。请退出并切回有导出权限的操作员，重新打开此文书后生成正式 Word。",
+  );
   const [tender, setTender] = useState(initialTender);
   const [editOpen, setEditOpen] = useState(false);
   const [decision, setDecision] = useState<"approve" | "return" | null>(null);
@@ -246,7 +252,12 @@ export function StevenTenderDetail({
     if (data) {
       setDecision(null);
       setOpinion("");
-      setMessage({ tone: "success", text: decision === "approve" ? label("已由審批人明確批准。", "已由审批人明确批准。") : label("已退回修訂。", "已退回修订。") });
+      setMessage({
+        tone: "success",
+        text: decision === "approve"
+          ? (canExport ? label("已批准。可生成正式 Word 新版本。", "已批准。可生成正式 Word 新版本。") : exportHandoff)
+          : label("已退回修訂。", "已退回修订。"),
+      });
     }
   }
 
@@ -396,7 +407,7 @@ export function StevenTenderDetail({
         <button className="secondary-button" type="button" disabled={!editable || busy} onClick={preview}>{label("生成草稿", "生成草稿")}</button>
         <a className={`secondary-button tender-download ${!editable ? "disabled-link" : ""}`} aria-disabled={!editable} href={editable ? `/api/steven/tenders/${tender.id}/draft.docx` : undefined}>{label("下載草稿 Word", "下载草稿 Word")}</a>
         {tender.status !== "approved" && <button className="secondary-button danger-button" type="button" disabled={busy} onClick={() => void deleteTender()}>{label("刪除此文書", "删除此文书")}</button>}
-        {tender.status === "approved" && <button
+        {tender.status === "approved" && canExport && <button
           className="primary-button"
           type="button"
           onClick={() => window.open(`/api/steven/tenders/${tender.id}/print-summary`, "_blank", "noopener,noreferrer")}
@@ -420,7 +431,7 @@ export function StevenTenderDetail({
         <AiReviewPanel tenderId={tender.id} hasDraft={Boolean(tender.rendered_body)} onTenderUpdated={commitTender} />
         <section className="quote-panel">
           <div className="panel-heading"><div><p className="eyebrow">{label("正式文件", "正式文件")}</p><h2>{label("Word 版本歷史", "Word 版本历史")}</h2></div><span className="count-pill">{tender.versions.length} {label("個版本", "个版本")}</span></div>
-          <VersionHistory tenderId={tender.id} versions={tender.versions} />
+          <VersionHistory tenderId={tender.id} versions={tender.versions} canExport={canExport === true} />
         </section>
       </div>
       <aside className="quote-side">
@@ -441,11 +452,14 @@ export function StevenTenderDetail({
             <div><dt>{label("審批人", "审批人")}</dt><dd>{tender.decided_by ?? label("尚未處理", "尚未处理")}</dd></div>
             <div><dt>{label("審批意見", "审批意见")}</dt><dd>{tender.decision_opinion || "—"}</dd></div>
           </dl>
+          {tender.status === "approved" && !canExport && <p className="form-note" id="tender-export-guide">
+            {canExport === false ? exportHandoff : label("暫時無法確認匯出權限。請重新整理頁面。", "暂时无法确认导出权限。请刷新页面。")}
+          </p>}
            <div className="stack-actions">
             <button className="secondary-button" type="button" disabled={!editable || busy || tender.status === "draft_error"} onClick={submit}>{label("提交審批", "提交审批")}</button>
             <button className="secondary-button" type="button" disabled={tender.status !== "submitted" || busy} onClick={() => setDecision("approve")}>{label("批准", "批准")}</button>
             <button className="secondary-button danger-button" type="button" disabled={tender.status !== "submitted" || busy} onClick={() => setDecision("return")}>{label("退回", "退回")}</button>
-             <button className="primary-button" type="button" disabled={tender.status !== "approved" || busy} onClick={exportWord}>{label("生成正式 Word 新版本", "生成正式 Word 新版本")}</button>
+             <button className="primary-button" type="button" disabled={tender.status !== "approved" || !canExport || busy} aria-describedby={tender.status === "approved" && !canExport ? "tender-export-guide" : undefined} onClick={exportWord}>{label("生成正式 Word 新版本", "生成正式 Word 新版本")}</button>
            </div>
            <div className="tender-batch-export">
              <strong>{label("多供應商批量 Word", "多供应商批量 Word")}</strong>
@@ -455,7 +469,7 @@ export function StevenTenderDetail({
                  <input
                    type="checkbox"
                    checked={batchSupplierIds.includes(supplier.id)}
-                   disabled={tender.status !== "approved" || busy}
+                   disabled={tender.status !== "approved" || !canExport || busy}
                    onChange={() => toggleBatchSupplier(supplier.id)}
                  />
                  <span>{supplier.supplier_name}</span>
@@ -464,7 +478,7 @@ export function StevenTenderDetail({
              <button
                className="primary-button"
                type="button"
-               disabled={tender.status !== "approved" || busy || batchSupplierIds.length < 2}
+               disabled={tender.status !== "approved" || !canExport || busy || batchSupplierIds.length < 2}
                onClick={batchExportWord}
              >{label("批量生成", "批量生成")} {batchSupplierIds.length || ""} {label("份獨立 Word", "份独立 Word")}</button>
            </div>
@@ -581,13 +595,13 @@ export function StevenTenderDetail({
   </div>;
 }
 
-function VersionHistory({ tenderId, versions }: { tenderId: string; versions: TenderVersion[] }) {
+function VersionHistory({ tenderId, versions, canExport }: { tenderId: string; versions: TenderVersion[]; canExport: boolean }) {
   const { locale } = useLocale();
   const label = (traditional: string, simplified: string) => ui(locale, traditional, simplified);
   if (!versions.length) return <div className="quote-empty">{label("尚未生成正式 Word。僅 approved 狀態可匯出。", "尚未生成正式 Word。仅 approved 状态可导出。")}</div>;
   return <div className="tender-version-list">{versions.map((version) => <article key={version.id}>
     <div><strong>v{version.version_number} · {version.filename}</strong><span>{statusCopy(locale, version.status)} · {version.size_bytes ?? 0} bytes</span></div>
     {version.supplier_name_snapshot && <small>{label("供應商", "供应商")}：{version.supplier_name_snapshot} · {label("批次", "批次")}：{version.export_batch_id?.slice(0, 8)}</small>}
-    <div><small>SHA-256 {version.sha256 ? `${version.sha256.slice(0, 20)}…` : label("待完成", "待完成")}</small>{version.status === "ready" && <a className="quote-link" href={`/api/steven/tenders/${tenderId}/versions/${version.version_number}/download`}>{label("下載 Word", "下载 Word")}</a>}</div>
+    <div><small>SHA-256 {version.sha256 ? `${version.sha256.slice(0, 20)}…` : label("待完成", "待完成")}</small>{canExport && version.status === "ready" && <a className="quote-link" href={`/api/steven/tenders/${tenderId}/versions/${version.version_number}/download`}>{label("下載 Word", "下载 Word")}</a>}</div>
   </article>)}</div>;
 }

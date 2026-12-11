@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://b30179.github.io/mzx-steven-admin/windows-demo/"><strong>看 Windows 完整演示</strong></a> ·
-  <a href="https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0"><strong>下载 Windows 便携包</strong></a> ·
+  <a href="https://github.com/b30179/mzx-steven-admin/releases/latest"><strong>下载 Windows 便携包</strong></a> ·
+  <a href="#windows-首次启动">首次启动与证书</a> ·
   <a href="https://b30179.github.io/mzx-steven-admin/#demo">在线体验采购比价</a> ·
   <a href="#三分钟演示">三分钟演示</a> ·
   <a href="#产品截图">产品截图</a> ·
@@ -211,7 +212,14 @@ flowchart TD
 
 ## 验收与源码
 
-Windows x64 便携包在独立 GitHub Actions runner 上，用 Edge 走完三个模块的审批、双版本导出和重启回查。下载包使用「某中学」脱敏资料，自带独立 PostgreSQL 和离线 OCR 模型。 [下载 Windows 便携包](https://github.com/b30179/mzx-steven-admin/releases/tag/v1.1.0) · [环境、复现步骤与 SHA-256](docs/showcase/windows-portable-validation.md)
+Windows x64 便携包使用「某中学」脱敏资料，自带独立 PostgreSQL 和离线 OCR 模型。v1.1.0 的独立 Windows runner 验收覆盖三个模块的审批、双版本导出和重启回查。 [下载最新版](https://github.com/b30179/mzx-steven-admin/releases/latest) · [历史验收与 SHA-256](docs/showcase/windows-portable-validation.md)
+
+### Windows 首次启动
+
+1. 从 Release 的 **Assets** 下载 `Steven-Portable-Windows-x64.zip`，解压到本机可写目录。双击 `Initialize.cmd`，完成后双击 `Start.cmd`。等窗口显示 `ready` 和登录地址。
+2. 首次打开 [本机登录页](https://localhost:15443/login) 时，Edge 若显示「你的连接不是专用连接」或 `NET::ERR_CERT_AUTHORITY_INVALID`，先核对地址是 `https://localhost:15443/login`。在刚解压的同一目录运行 `TrustHttps.cmd`。如果 Windows 弹出证书确认，确认来源是刚启动的 Steven 便携包后再选择信任。脚本将本包生成的本机 CA 加入**当前 Windows 用户**的信任库。
+3. 脚本显示证书已受信任后，重新打开登录页。如果仍提示证书错误，关闭浏览器后重开，确认脚本和启动服务来自同一份包。受管电脑禁止安装时，联系管理员处理，保留浏览器的证书保护。
+4. 两个演示账号的登录信息在包内 `README.txt`。操作员提交文书，独立审批员批准，再切回操作员，在同一条文书中生成并下载正式 Word。
 
 想核对 OCR 怎么验、哪些字段必须由人确认，可以先看一页验收证据。 [OCR 与人工确认验收](docs/showcase/quote-ocr-evidence.md)
 

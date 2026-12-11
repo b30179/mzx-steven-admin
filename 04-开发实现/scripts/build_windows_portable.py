@@ -145,11 +145,22 @@ def app_files(stage):
         )
     (stage / "README.txt").write_text(
         "Steven 某中学脱敏演示\n\n"
-        "1. 解压到本地可写目录，运行 Initialize.cmd 和 Start.cmd。\n"
-        "2. 如浏览器不信任本机证书，使用 TrustHttps.cmd 安装本包生成的本机 CA。\n"
-        "3. 打开 https://localhost:15443/login。演示操作员 Steven，独立审批员 approve。\n"
+        "首次启动\n"
+        "1. 解压到本机可写目录。双击 Initialize.cmd，完成后双击 Start.cmd。\n"
+        "   等启动窗口显示 ready 和登录地址，再打开 https://localhost:15443/login。\n"
+        "2. Edge 若显示「你的连接不是专用连接」或 NET::ERR_CERT_AUTHORITY_INVALID，\n"
+        "   核对地址为 https://localhost:15443/login，再在同一解压目录运行 TrustHttps.cmd。\n"
+        "   如果 Windows 弹出证书确认，确认来源是刚启动的 Steven 便携包后再选择信任。\n"
+        "   脚本仅将本包生成的本机 CA 加入当前 Windows 用户的信任库。\n"
+        "3. 看到脚本的信任成功提示后，重新打开登录页。仍有提示时，关闭浏览器后重开，\n"
+        "   并检查 TrustHttps.cmd 与正在运行的 Start.cmd 来自同一解压目录。\n"
+        "   受管电脑禁止安装时，联系管理员处理，保留浏览器的证书保护。\n\n"
+        "提交、审批与正式导出\n"
+        "演示操作员 Steven，独立审批员 approve。\n"
         f"   两个虚拟账号的本机演示密码均为 {DEMO_PASSWORD}。仅适用于本机合成资料。\n"
-        "4. Verify.cmd 检查运行模式，Stop.cmd 停止本包进程。\n\n"
+        "用操作员提交文书，再用独立审批员批准。看到「已批准」后，退出并切回操作员，\n"
+        "重新打开同一条文书，点击「生成正式 Word 新版本」，再从「Word 版本历史」下载。\n\n"
+        "Verify.cmd 检查运行模式，Stop.cmd 停止本包进程。\n"
         "默认使用本机 PaddleOCR 和标记为 Mock 的结构化候选。\n"
         "ConfigureAi.cmd 可在目标电脑配置自己的真实模型凭据，并由 Windows DPAPI 保存在本机。\n",
         encoding="utf-8-sig", newline="\r\n",

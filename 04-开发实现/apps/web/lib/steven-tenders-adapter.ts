@@ -117,6 +117,16 @@ export function loadTender(tenderId: string): Promise<TenderJob> {
   return load(`tenders/${tenderId}`, "文书事项载入失败");
 }
 
+export async function loadTenderExportPermission(): Promise<boolean> {
+  const response = await fetch(`${baseUrl}/api/v1/auth/me`, {
+    cache: "no-store",
+    headers: await authHeaders(),
+  });
+  if (!response.ok) throw new Error("文书导出权限载入失败");
+  const { data } = await response.json() as ApiEnvelope<{ permissions: string[] }>;
+  return data.permissions.includes("steven:tenders:export");
+}
+
 export function loadTenderScanCandidates(tenderId: string): Promise<TenderScanCandidate[]> {
   return load(`tenders/${tenderId}/scan-candidates`, "扫描候选载入失败");
 }

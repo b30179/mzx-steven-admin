@@ -2,7 +2,7 @@ import Link from "next/link";
 import { LocalizedCopy } from "@/components/i18n/localized-copy";
 import { StevenShell } from "@/components/steven/steven-shell";
 import { StevenTenderDetail } from "@/components/steven/steven-tender-detail";
-import { loadTender, loadTenderScanCandidates } from "@/lib/steven-tenders-adapter";
+import { loadTender, loadTenderExportPermission, loadTenderScanCandidates } from "@/lib/steven-tenders-adapter";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +14,12 @@ export default async function TenderDetailPage({
   searchParams: Promise<{ scan?: string; candidate?: string }>;
 }) {
   const [{ tenderId }, query] = await Promise.all([params, searchParams]);
-  const result = await loadTender(tenderId)
-    .then((tender) => ({ tender, error: null }))
-    .catch((cause: unknown) => ({ tender: null, error: cause }));
+  const [result, canExport] = await Promise.all([
+    loadTender(tenderId)
+      .then((tender) => ({ tender, error: null }))
+      .catch((cause: unknown) => ({ tender: null, error: cause })),
+    loadTenderExportPermission().catch(() => null),
+  ]);
 
   if (result.tender) {
     const initialScanCandidate = query.scan === "1" && query.candidate
@@ -26,7 +29,7 @@ export default async function TenderDetailPage({
       : null;
     return (
       <StevenShell status="S1 文书 · Word 版本化">
-        <div className="dashboard-canvas"><StevenTenderDetail key={result.tender.id} initialTender={result.tender} autoOpenScan={query.scan === "1"} initialScanCandidate={initialScanCandidate} /></div>
+        <div className="dashboard-canvas"><StevenTenderDetail key={result.tender.id} initialTender={result.tender} canExport={canExport} autoOpenScan={query.scan === "1"} initialScanCandidate={initialScanCandidate} /></div>
       </StevenShell>
     );
   }

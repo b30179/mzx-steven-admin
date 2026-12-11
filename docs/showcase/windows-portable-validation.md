@@ -34,6 +34,8 @@
 
 ## 本机运行
 
+以下哈希对应 v1.1.0。首次安装、证书提示与操作员导出步骤见 [Windows 首次启动](../../README.md#windows-首次启动)。
+
 1. 下载 Windows x64 ZIP，在 PowerShell 执行 `Get-FileHash .\Steven-Portable-Windows-x64.zip -Algorithm SHA256`，与上表核对。
 2. 解压到本机可写目录，运行 `Initialize.cmd`，再运行 `Start.cmd`。如浏览器提示需要信任本包生成的回环证书，运行 `TrustHttps.cmd`，核对提示后手工确认。
 3. 打开 `https://localhost:15443`。随包 `README.txt` 提供两个虚拟账号的操作说明。使用 `Verify.cmd` 自检，用 `Stop.cmd` 停止本包服务。

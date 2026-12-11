@@ -12,7 +12,7 @@ import ssl
 from xml.etree import ElementTree
 import zipfile
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as BrowserError, expect, sync_playwright
 
 from portable_privacy import contains_private_text
 from windows_acceptance_media import capture_module, capture_scan_review
@@ -303,7 +303,15 @@ def acceptance(browser, root, media):
                 operator.reload()
         approver.reload()
         click_action(approver, approve, api_path + "/approve", modal=True, opinion=True)
+        if route == "tenders":
+            handoff = re.compile(r"切回有[匯导]出[權权]限的操作[員员]")
+            expect(approver.get_by_role("status").filter(has_text=handoff)).to_be_visible()
+            expect(button(approver, "生成正式 Word 新版本")).to_be_disabled()
+            approver.reload()
+            expect(approver.locator("#tender-export-guide")).to_contain_text(handoff)
         operator.reload()
+        if route == "tenders":
+            expect(button(operator, "生成正式 Word 新版本")).to_be_enabled()
         for _ in range(2):
             if route == "quotes":
                 click_action(operator, "^版本化[匯汇導导]出$", api_path + "/export", modal=True)
@@ -319,12 +327,14 @@ def acceptance(browser, root, media):
                          "hashes": [download(operator, api_path, v, marker) for v in (1, 2)],
                          "audit_events": len(api(operator, api_path + "/audit-events"))}
         assert checks[route]["audit_events"] >= 4
+        if route == "tenders":
+            checks[route]["approver_export_handoff"] = "visible before and after reload; operator can export"
         print(f"{route}: submit, return, resubmit, approve, export and audit passed", flush=True)
     return checks, verify_scan_review(operator, root, media)
 
 
-def runner_ca_store(certificate, thumbprint, *, add):
-    # Use the native store API so headless Windows needs no certificate provider drive.
+def remove_runner_ca(certificate, thumbprint):
+    # Remove only the verified CA added by the portable trust script.
     command = r"""
 $ErrorActionPreference = 'Stop'
 $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
@@ -332,18 +342,16 @@ $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
 )
 if ($cert.Thumbprint -ne $env:STEVEN_RUNNER_CA_SHA1) { throw 'CA fingerprint mismatch' }
 $store = [System.Security.Cryptography.X509Certificates.X509Store]::new(
-    'Root', [System.Security.Cryptography.X509Certificates.StoreLocation]::LocalMachine
+    'Root', [System.Security.Cryptography.X509Certificates.StoreLocation]::CurrentUser
 )
 try {
     $store.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
-    if ($env:STEVEN_RUNNER_CA_OPERATION -eq 'add') { $store.Add($cert) }
-    else { $store.Remove($cert) }
+    $store.Remove($cert)
 } finally {
     $store.Close()
 }
 """
-    env = {**os.environ, "STEVEN_RUNNER_CA": str(certificate),
-           "STEVEN_RUNNER_CA_SHA1": thumbprint, "STEVEN_RUNNER_CA_OPERATION": "add" if add else "remove"}
+    env = {**os.environ, "STEVEN_RUNNER_CA": str(certificate), "STEVEN_RUNNER_CA_SHA1": thumbprint}
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                    env=env, check=True, stdin=subprocess.DEVNULL, timeout=45)
 
@@ -381,10 +389,20 @@ def main():
         expected_ca = root / "data/runtime/caddy-storage/pki/authorities/local/root.crt"
         if not certificate.samefile(expected_ca):
             raise RuntimeError("Unexpected loopback CA path")
-        print("Trusting only the generated loopback CA in the ephemeral runner", flush=True)
-        runner_ca_store(expected_ca, thumbprint, add=True)
-        print("Starting browser workflow checks", flush=True)
         with sync_playwright() as p:
+            browser = p.chromium.launch(channel="msedge")
+            try:
+                browser.new_page().goto(BASE + "/login", timeout=10000)
+            except BrowserError as error:
+                assert "ERR_CERT_AUTHORITY_INVALID" in str(error), str(error)
+            else:
+                raise AssertionError("fresh Edge unexpectedly trusts the portable CA")
+            finally:
+                browser.close()
+            print("Running the packaged HTTPS trust script in the ephemeral runner", flush=True)
+            trusted = script(root, "Trust-StevenHttps.ps1")
+            assert "trusted for the current Windows user" in trusted.stdout
+            print("Starting browser workflow checks with ordinary Edge certificate validation", flush=True)
             browser = p.chromium.launch(channel="msedge")
             checks, scan = acceptance(browser, root, args.media_dir)
             browser.close()
@@ -411,13 +429,14 @@ def main():
                    "migration": manifest["alembic_head"], "image_os": os.getenv("ImageOS"),
                    "image_version": os.getenv("ImageVersion"), "github_run_id": os.getenv("GITHUB_RUN_ID"),
                    "mode": {"persistence": "postgresql", "authentication": "session", "transport": "https"},
+                   "first_use_certificate": "untrusted before package trust script; Edge login succeeded afterwards",
                    "modules": checks, "scan_review": scan}
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     finally:
         script(root, "Stop-StevenPortable.ps1", optional=True)
         if thumbprint and os.environ.get("GITHUB_ACTIONS") == "true":
-            runner_ca_store(certificate, thumbprint, add=False)
+            remove_runner_ca(certificate, thumbprint)
 
 
 if __name__ == "__main__":
