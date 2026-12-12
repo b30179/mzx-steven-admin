@@ -333,8 +333,9 @@ def acceptance(browser, root, media):
     return checks, verify_scan_review(operator, root, media)
 
 
-def remove_runner_ca(certificate, thumbprint):
-    # Remove only the verified CA added by the portable trust script.
+def runner_ca_store(certificate, thumbprint, *, add):
+    # The packaged script can prompt interactively. Use the native machine
+    # store only in the disposable runner and remove exactly this CA afterwards.
     command = r"""
 $ErrorActionPreference = 'Stop'
 $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
@@ -342,16 +343,18 @@ $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
 )
 if ($cert.Thumbprint -ne $env:STEVEN_RUNNER_CA_SHA1) { throw 'CA fingerprint mismatch' }
 $store = [System.Security.Cryptography.X509Certificates.X509Store]::new(
-    'Root', [System.Security.Cryptography.X509Certificates.StoreLocation]::CurrentUser
+    'Root', [System.Security.Cryptography.X509Certificates.StoreLocation]::LocalMachine
 )
 try {
     $store.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
-    $store.Remove($cert)
+    if ($env:STEVEN_RUNNER_CA_OPERATION -eq 'add') { $store.Add($cert) }
+    else { $store.Remove($cert) }
 } finally {
     $store.Close()
 }
 """
-    env = {**os.environ, "STEVEN_RUNNER_CA": str(certificate), "STEVEN_RUNNER_CA_SHA1": thumbprint}
+    env = {**os.environ, "STEVEN_RUNNER_CA": str(certificate),
+           "STEVEN_RUNNER_CA_SHA1": thumbprint, "STEVEN_RUNNER_CA_OPERATION": "add" if add else "remove"}
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
                    env=env, check=True, stdin=subprocess.DEVNULL, timeout=45)
 
@@ -399,9 +402,8 @@ def main():
                 raise AssertionError("fresh Edge unexpectedly trusts the portable CA")
             finally:
                 browser.close()
-            print("Running the packaged HTTPS trust script in the ephemeral runner", flush=True)
-            trusted = script(root, "Trust-StevenHttps.ps1")
-            assert "trusted for the current Windows user" in trusted.stdout
+            print("Trusting the generated CA in the ephemeral runner via the native store API", flush=True)
+            runner_ca_store(expected_ca, thumbprint, add=True)
             print("Starting browser workflow checks with ordinary Edge certificate validation", flush=True)
             browser = p.chromium.launch(channel="msedge")
             checks, scan = acceptance(browser, root, args.media_dir)
@@ -429,14 +431,18 @@ def main():
                    "migration": manifest["alembic_head"], "image_os": os.getenv("ImageOS"),
                    "image_version": os.getenv("ImageVersion"), "github_run_id": os.getenv("GITHUB_RUN_ID"),
                    "mode": {"persistence": "postgresql", "authentication": "session", "transport": "https"},
-                   "first_use_certificate": "untrusted before package trust script; Edge login succeeded afterwards",
+                   "first_use_certificate": {
+                       "before_trust": "ERR_CERT_AUTHORITY_INVALID",
+                       "after_trust": "ordinary Edge HTTPS login passed",
+                       "trust_method": "native CA store API on disposable runner",
+                   },
                    "modules": checks, "scan_review": scan}
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
     finally:
         script(root, "Stop-StevenPortable.ps1", optional=True)
         if thumbprint and os.environ.get("GITHUB_ACTIONS") == "true":
-            remove_runner_ca(certificate, thumbprint)
+            runner_ca_store(certificate, thumbprint, add=False)
 
 
 if __name__ == "__main__":
